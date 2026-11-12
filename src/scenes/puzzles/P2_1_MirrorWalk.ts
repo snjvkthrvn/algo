@@ -65,6 +65,7 @@ import { CrossingReplay } from "../../puzzleRooms/mirrorCrossing/CrossingReplay"
 import { ChamberShell } from "../../puzzleRooms/chamber/ChamberShell";
 import { createTwinRiversShell } from "../../puzzleRooms/chamber/twinRiversShell";
 import { ChamberCast } from "../../puzzleRooms/chamber/ChamberCast";
+import { getTwinRiversKeeperAnchor } from "../../puzzleRooms/chamber/keeperAnchor";
 import { CartDelivery } from "../../puzzleRooms/chamber/CartDelivery";
 
 const CROSSING_CAST = {
@@ -154,7 +155,13 @@ export class P2_1_MirrorWalk extends BasePuzzleScene {
     );
     this.twin = new MirrorTwin(this, northWalkY);
     this.cart = new CartDelivery(this);
-    this.cast = new ChamberCast(this, 88, this.southWalkY - 16, CROSSING_CAST);
+    const keeperAnchor = getTwinRiversKeeperAnchor(height);
+    this.cast = new ChamberCast(
+      this,
+      keeperAnchor.x,
+      keeperAnchor.y,
+      CROSSING_CAST,
+    );
     this.rival = new GlitchSplasher(this, width - 260, height - 100);
     this.replay = new CrossingReplay(this);
     new BitCompanion(this, { stage: "byte", x: width - 92, y: 100, depth: 40 });

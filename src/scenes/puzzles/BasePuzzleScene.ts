@@ -544,6 +544,15 @@ export abstract class BasePuzzleScene extends Phaser.Scene {
     });
   }
 
+  /**
+   * Whether to render the wide floating title panel across the top of the room.
+   * Boss arenas override this to false because the entry banner already introduces
+   * them and the wide title panel would cover the watching boss figure/face.
+   */
+  protected shouldRenderTitlePanel(): boolean {
+    return true;
+  }
+
   protected createTitleArea(width: number): void {
     const theme = this.getPuzzleTheme();
     const titlePanelW = Math.min(width - 240, 760);
@@ -566,6 +575,14 @@ export abstract class BasePuzzleScene extends Phaser.Scene {
       align: 'center',
       wordWrap: { width: titlePanelW - 80, useAdvancedWrap: true },
     }).setOrigin(0.5).setAlpha(0);
+
+    if (!this.shouldRenderTitlePanel()) {
+      // Boss arenas: suppress the wide floating panel so the boss body/face
+      // remains fully readable behind the room. The titleText and instructionText
+      // handles remain valid for hint/reset methods, and a11y is announced.
+      a11yManager.announce(`${this.puzzleName}. ${this.puzzleDescription}`, false);
+      return;
+    }
 
     const titlePanel = drawPanel(this, titlePanelX, 48, titlePanelW, 90, {
       depth: 0,

@@ -122,6 +122,10 @@ export class Boss_MirrorSerpent extends BasePuzzleScene {
     this.maxHints = 2;
   }
 
+  protected override shouldRenderTitlePanel(): boolean {
+    return false;
+  }
+
   preload(): void {
     super.preload();
     const imageLists = [

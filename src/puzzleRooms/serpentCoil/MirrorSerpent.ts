@@ -12,7 +12,7 @@
  */
 
 import Phaser from "phaser";
-import { FONTS } from "../../config/constants";
+import { COLOR_HEX, FONTS } from "../../config/constants";
 import { VISUAL_REVAMP_KEYS } from "../../config/assets";
 import { audioManager } from "../../core/AudioManager";
 import { JuiceSystem } from "../../systems/JuiceSystem";
@@ -43,6 +43,7 @@ export class MirrorSerpent {
   private homeX: number;
   private homeY: number;
   private defeated = false;
+  private activeBark: Phaser.GameObjects.Text | null = null;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     this.scene = scene;
@@ -173,35 +174,43 @@ export class MirrorSerpent {
     });
   }
 
-  /** A clamped hiss over the serpent's head. */
+  /** A clamped hiss positioned beside the serpent, clear of face and plaque. */
   bark(line?: string): void {
     if (this.defeated) return;
+    if (this.activeBark) {
+      this.scene.tweens.killTweensOf(this.activeBark);
+      this.activeBark.destroy();
+    }
     const bark = this.scene.add
-      .text(this.homeX, this.homeY - 80, line ?? pick(SERPENT_HISSES), {
+      .text(this.homeX - 200, this.homeY + 40, line ?? pick(SERPENT_HISSES), {
         fontSize: "9px",
         fontFamily: FONTS.RETRO,
-        color: "#9ce8d8",
-        backgroundColor: "#10302e",
-        padding: { x: 6, y: 4 },
+        color: COLOR_HEX.TEXT_LIGHT,
+        backgroundColor: COLOR_HEX.TEXT_DARK,
+        padding: { x: 8, y: 8 },
         wordWrap: { width: 200 },
       })
       .setOrigin(0.5, 1)
       .setDepth(66);
+    this.activeBark = bark;
     const cam = this.scene.cameras.main;
     bark.x = Phaser.Math.Clamp(
       bark.x,
       bark.width / 2 + 8,
       cam.width - bark.width / 2 - 8,
     );
-    // Keep the whole bubble below the sealed north door (24px band) — the
-    // audit caught taunts clipped by the top screen edge and door planks.
-    bark.y = Math.max(bark.y, bark.height + 32);
+    // Reserve the top 80px for the sealed north door and stone plaque. The bubble
+    // sits beside the figure so the serpent's face/horns and signage remain readable.
+    bark.y = Math.max(bark.y, bark.height + 88);
     this.scene.tweens.add({
       targets: bark,
       alpha: 0,
       delay: 2600,
       duration: 400,
-      onComplete: () => bark.destroy(),
+      onComplete: () => {
+        bark.destroy();
+        if (this.activeBark === bark) this.activeBark = null;
+      },
     });
   }
 
