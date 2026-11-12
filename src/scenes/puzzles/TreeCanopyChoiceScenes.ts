@@ -223,6 +223,13 @@ export class P6_2_BstGrove extends BasePuzzleScene {
 
   create(): void {
     super.create();
+    this.nodeCircles = [];
+    this.nodeLabels = [];
+    this.targetIdx = 0;
+    this.currentNodeId = 0;
+    this.mistakes = 0;
+    this.pos = [];
+
     const { width, height } = this.cameras.main;
     const cx = width / 2, cy = height / 2 + 8;
     this.pos = treePositions(cx, cy);

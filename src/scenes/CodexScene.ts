@@ -11,6 +11,7 @@ import { CODEX_ENTRIES } from '../data/codex/entries';
 import type { CodexEntry, CodexSection } from '../data/types';
 import { drawPanel } from '../ui/panel';
 import { CONCEPT_BRIDGE_DATA } from '../data/dialogue/concept_bridge_content';
+import { prefersReducedMotion } from '../utils/motionPreference';
 
 const CODEX_PALETTE = {
   ink: '#1a1208',
@@ -48,6 +49,7 @@ export class CodexScene extends Phaser.Scene {
   private slotRects: Array<{ x: number; y: number; w: number; h: number }> = [];
   private pageIndicator?: Phaser.GameObjects.Text;
   private contentWrapW = 720;
+  private entryFadeTween?: Phaser.Tweens.Tween;
 
   constructor() {
     super({ key: SCENE_KEYS.CODEX });
@@ -76,6 +78,13 @@ export class CodexScene extends Phaser.Scene {
     });
 
     audioManager.setScene(this);
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      if (this.entryFadeTween) {
+        this.entryFadeTween.stop();
+        this.entryFadeTween = undefined;
+      }
+    });
 
     // Background: in-world artifact first, dark fallback second. The generated
     // tome bakes real page regions — the left page carries 8 slot plates, the
@@ -420,6 +429,11 @@ export class CodexScene extends Phaser.Scene {
   }
 
   private selectEntry(index: number): void {
+    if (this.entryFadeTween) {
+      this.entryFadeTween.stop();
+      this.entryFadeTween = undefined;
+    }
+
     this.selectedIndex = index;
     const entry = CODEX_ENTRIES[index];
     this.refreshSidebarSelection();
@@ -449,6 +463,21 @@ export class CodexScene extends Phaser.Scene {
     }
     y = this.renderDeepLayer(entry, y, contentWidth);
     this.updateContentScrollBounds(y);
+
+    if (prefersReducedMotion()) {
+      this.contentContainer.setAlpha(1);
+    } else {
+      this.contentContainer.setAlpha(0.15);
+      this.entryFadeTween = this.tweens.add({
+        targets: this.contentContainer,
+        alpha: 1,
+        duration: 120,
+        ease: 'Power2.easeOut',
+        onComplete: () => {
+          this.entryFadeTween = undefined;
+        },
+      });
+    }
   }
 
   /**
@@ -665,6 +694,11 @@ export class CodexScene extends Phaser.Scene {
   }
 
   private exitCodex(): void {
+    if (this.entryFadeTween) {
+      this.entryFadeTween.stop();
+      this.entryFadeTween = undefined;
+    }
+
     const { width, height } = this.cameras.main;
     const overlay = this.add.rectangle(0, 0, width, height, 0x000000, 0).setOrigin(0).setDepth(10000);
 

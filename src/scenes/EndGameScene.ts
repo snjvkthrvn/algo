@@ -13,22 +13,16 @@
 
 import Phaser from 'phaser';
 import { COLORS, COLOR_HEX, FONTS, SCENE_KEYS } from '../config/constants';
+import { VISUAL_REVAMP_KEYS, getSpriteAssetEntry } from '../config/assets';
 import { gameState } from '../core/GameStateManager';
 import { audioManager } from '../core/AudioManager';
 import { saveLoadManager } from '../core/SaveLoadManager';
 import { TransitionManager } from '../core/TransitionManager';
 import { drawPanel } from '../ui/panel';
 import { a11yManager } from '../core/A11yManager';
-
-interface JourneyLedger {
-  puzzlesSolved: number;
-  totalStars: number;
-  maxStars: number;
-  totalTimeSec: number;
-  totalHints: number;
-  shardCount: number;
-  bitStage: string;
-}
+import { BitStage } from '../data/types';
+import { prefersReducedMotion } from '../utils/motionPreference';
+import { computeJourneyLedger, formatDuration } from './journeyLedger';
 
 export class EndGameScene extends Phaser.Scene {
   private starField: Phaser.GameObjects.Arc[] = [];
@@ -38,9 +32,28 @@ export class EndGameScene extends Phaser.Scene {
     super({ key: SCENE_KEYS.END_GAME });
   }
 
+  preload(): void {
+    // Direct ending visits also get the same existing companion art as a run.
+    for (const key of [VISUAL_REVAMP_KEYS.BIT_SPARK, VISUAL_REVAMP_KEYS.BIT_BYTE, VISUAL_REVAMP_KEYS.BIT_FRAME]) {
+      const asset = getSpriteAssetEntry(key);
+      if (asset?.frameWidth && asset.frameHeight && !this.textures.exists(key)) {
+        this.load.spritesheet(key, asset.path, { frameWidth: asset.frameWidth, frameHeight: asset.frameHeight });
+      }
+    }
+  }
+
   create(): void {
     const { width, height } = this.cameras.main;
     audioManager.setScene(this);
+
+    // Restart safety: reset starField and exiting latch
+    this.starField = [];
+    this.isExiting = false;
+
+    // Clean up keyboard listeners on shutdown for repeated endings
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.removeExitListeners();
+    });
 
     // Mark as complete so subsequent loads don't retrigger and the player can return freely.
     gameState.setFlag('game_complete', true);
@@ -52,42 +65,72 @@ export class EndGameScene extends Phaser.Scene {
       true
     );
 
-    this.cameras.main.setBackgroundColor(0x05050f);
+    this.cameras.main.setBackgroundColor(COLORS.TEXT_DARK);
     this.createStarField(width, height);
 
-    // Soft cyan-purple core glow centered above title — visual echo of Bit's CORE form.
+    const reducedMotion = prefersReducedMotion();
+
+    // Soft core glow centered above title — visual echo of Bit's CORE form.
+    // Styled with Game Boy palette tokens (decorative cyan reserved for interactive UI only).
     const coreGlow = this.add.graphics().setDepth(1);
-    coreGlow.fillStyle(COLORS.CYAN_GLOW, 0.06);
+    coreGlow.fillStyle(COLORS.SUCCESS, 0.08);
     coreGlow.fillCircle(width / 2, 200, 200);
-    coreGlow.fillStyle(COLORS.PURPLE_CRYSTAL, 0.08);
+    coreGlow.fillStyle(COLORS.WARNING, 0.12);
     coreGlow.fillCircle(width / 2, 200, 120);
-    coreGlow.fillStyle(0xfbbf24, 0.22);
+    coreGlow.fillStyle(COLORS.TEXT_LIGHT, 0.22);
     coreGlow.fillCircle(width / 2, 200, 36);
-    this.tweens.add({
-      targets: coreGlow,
-      alpha: 0.7,
-      duration: 1800,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
 
+    if (reducedMotion) {
+      coreGlow.setAlpha(0.7);
+    } else {
+      this.tweens.add({
+        targets: coreGlow,
+        alpha: 0.7,
+        duration: 1800,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      });
+    }
+
+    // Reuse the companion's shipped forms; later beta forms share the Frame art.
+    const bitStage = gameState.getState().companion.stage;
+    const bitKey = bitStage === BitStage.SPARK ? VISUAL_REVAMP_KEYS.BIT_SPARK
+      : bitStage === BitStage.BYTE ? VISUAL_REVAMP_KEYS.BIT_BYTE : VISUAL_REVAMP_KEYS.BIT_FRAME;
+    if (this.textures.exists(bitKey)) this.add.image(width / 2, 200, bitKey, 0).setDepth(2);
+
+    // Screen fade-in
     const fadeIn = this.add.rectangle(0, 0, width, height, 0x000000, 1).setOrigin(0).setDepth(10000);
-    this.tweens.add({
-      targets: fadeIn,
-      alpha: 0,
-      duration: 1400,
-      onComplete: () => fadeIn.destroy(),
-    });
+    if (reducedMotion) {
+      fadeIn.destroy();
+    } else {
+      this.tweens.add({
+        targets: fadeIn,
+        alpha: 0,
+        duration: 1400,
+        onComplete: () => fadeIn.destroy(),
+      });
+    }
 
-    this.createTitle(width);
-    this.createSubtitle(width);
-    this.scheduleLedger(width);
-    this.scheduleCredits(width, height);
-    this.scheduleContinueButton(width, height);
+    this.createTitle(width, reducedMotion);
+    this.createSubtitle(width, reducedMotion);
+
+    if (reducedMotion) {
+      // Immediate readable staging without long forced waits
+      this.renderLedger(width, true);
+      this.renderCredits(width, height, true);
+      this.renderContinueButton(width, height, true);
+    } else {
+      this.scheduleLedger(width);
+      this.scheduleCredits(width, height);
+      this.scheduleContinueButton(width, height);
+    }
   }
 
   update(_time: number, delta: number): void {
+    // Reduced motion stops idle star drift
+    if (prefersReducedMotion()) return;
+
     const dt = delta / 16.67;
     for (const star of this.starField) {
       star.y += 0.06 * dt;
@@ -104,14 +147,14 @@ export class EndGameScene extends Phaser.Scene {
         Math.random() * width,
         Math.random() * height,
         Math.random() < 0.85 ? 1 : 2,
-        0xffffff,
+        COLORS.TEXT_LIGHT,
         Math.random() * 0.6 + 0.15
       ).setDepth(0);
       this.starField.push(star);
     }
   }
 
-  private createTitle(width: number): void {
+  private createTitle(width: number, reducedMotion: boolean): void {
     const title = this.add.text(width / 2, 156, 'THE PATH RESOLVES', {
       fontSize: '32px',
       fontFamily: FONTS.RETRO,
@@ -120,27 +163,31 @@ export class EndGameScene extends Phaser.Scene {
       strokeThickness: 4,
     }).setOrigin(0.5).setAlpha(0).setDepth(5);
 
-    this.tweens.add({
-      targets: title,
-      alpha: 1,
-      duration: 1200,
-      delay: 400,
-      ease: 'Power2.easeOut',
-    });
+    if (reducedMotion) {
+      title.setAlpha(1);
+    } else {
+      this.tweens.add({
+        targets: title,
+        alpha: 1,
+        duration: 1200,
+        delay: 400,
+        ease: 'Power2.easeOut',
+      });
 
-    this.tweens.add({
-      targets: title,
-      scale: 1.04,
-      duration: 2400,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-      delay: 1600,
-    });
+      this.tweens.add({
+        targets: title,
+        scale: 1.04,
+        duration: 2400,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+        delay: 1600,
+      });
+    }
   }
 
-  private createSubtitle(width: number): void {
-    const subtitle = this.add.text(width / 2, 248, 'ALGORITHMIA - VOLUME I COMPLETE', {
+  private createSubtitle(width: number, reducedMotion: boolean): void {
+    const subtitle = this.add.text(width / 2, 248, 'ALGORITHMIA - JOURNEY REMEMBERED', {
       fontSize: '12px',
       fontFamily: FONTS.RETRO,
       color: COLOR_HEX.TEXT_MUTED,
@@ -148,20 +195,24 @@ export class EndGameScene extends Phaser.Scene {
       strokeThickness: 2,
     }).setOrigin(0.5).setAlpha(0).setDepth(5);
 
-    this.tweens.add({
-      targets: subtitle,
-      alpha: 1,
-      duration: 800,
-      delay: 1400,
-    });
+    if (reducedMotion) {
+      subtitle.setAlpha(1);
+    } else {
+      this.tweens.add({
+        targets: subtitle,
+        alpha: 1,
+        duration: 800,
+        delay: 1400,
+      });
+    }
   }
 
   private scheduleLedger(width: number): void {
-    this.time.delayedCall(2200, () => this.renderLedger(width));
+    this.time.delayedCall(2200, () => this.renderLedger(width, false));
   }
 
-  private renderLedger(width: number): void {
-    const ledger = this.computeLedger();
+  private renderLedger(width: number, immediate: boolean): void {
+    const ledger = computeJourneyLedger(gameState.getState());
 
     const PANEL_W = 560;
     const PANEL_H = 184;
@@ -190,7 +241,7 @@ export class EndGameScene extends Phaser.Scene {
     const rows: Array<[string, string]> = [
       ['PUZZLES SOLVED', `${ledger.puzzlesSolved}`],
       ['STARS EARNED', `${ledger.totalStars} / ${ledger.maxStars}`],
-      ['TOTAL TIME', this.formatDuration(ledger.totalTimeSec)],
+      ['TOTAL TIME', formatDuration(ledger.totalTimeSec)],
       ['HINTS USED', `${ledger.totalHints}`],
       ['LOGIC SHARDS', `${ledger.shardCount}`],
       ['BIT FINAL FORM', ledger.bitStage.toUpperCase()],
@@ -223,26 +274,32 @@ export class EndGameScene extends Phaser.Scene {
       rowObjects.push(labelText, valueText);
     });
 
-    this.tweens.add({
-      targets: [panel, heading, ...rowObjects],
-      alpha: (target: Phaser.GameObjects.GameObject) => (target === panel ? 0.9 : 1),
-      duration: 700,
-      ease: 'Power2.easeOut',
-    });
+    if (immediate) {
+      panel.setAlpha(0.9);
+      heading.setAlpha(1);
+      rowObjects.forEach((obj) => obj.setAlpha(1));
+    } else {
+      this.tweens.add({
+        targets: [panel, heading, ...rowObjects],
+        alpha: (target: Phaser.GameObjects.GameObject) => (target === panel ? 0.9 : 1),
+        duration: 700,
+        ease: 'Power2.easeOut',
+      });
+    }
   }
 
   private scheduleCredits(width: number, height: number): void {
-    this.time.delayedCall(3400, () => this.renderCredits(width, height));
+    this.time.delayedCall(3400, () => this.renderCredits(width, height, false));
   }
 
-  private renderCredits(width: number, height: number): void {
+  private renderCredits(width: number, height: number, immediate: boolean): void {
     const credits = [
-      'DESIGN  -  algorithmic narrative',
-      'CODE    -  Phaser 3 + TypeScript',
-      'ART     -  GameBoy palette + CRT scanlines',
+      'DESIGN   -  algorithmic narrative',
+      'CODE     -  Phaser 3 + TypeScript',
+      'ART      -  pixel art & Game Boy palette',
       'TEACHING -  the path itself',
       '',
-      'A REGION FALLS. THE CORE HOLDS. THE PATTERN REPEATS.',
+      'THE RECORD HOLDS. THE JOURNEY PERSISTS.',
     ];
 
     const credit = this.add.text(width / 2, height - 96, credits.join('\n'), {
@@ -253,27 +310,37 @@ export class EndGameScene extends Phaser.Scene {
       lineSpacing: 6,
     }).setOrigin(0.5, 1).setAlpha(0).setDepth(5);
 
-    this.tweens.add({
-      targets: credit,
-      alpha: 0.85,
-      duration: 1200,
-    });
+    if (immediate) {
+      credit.setAlpha(0.85);
+    } else {
+      this.tweens.add({
+        targets: credit,
+        alpha: 0.85,
+        duration: 1200,
+      });
+    }
   }
 
   private scheduleContinueButton(width: number, height: number): void {
-    this.time.delayedCall(4400, () => {
-      const button = this.add.text(width / 2, height - 36, '> RETURN TO MENU <', {
-        fontSize: '14px',
-        fontFamily: FONTS.RETRO,
-        color: COLOR_HEX.TEXT_DARK,
-        backgroundColor: COLOR_HEX.CYAN_GLOW,
-        padding: { x: 14, y: 8 },
-      })
-        .setOrigin(0.5, 1)
-        .setAlpha(0)
-        .setDepth(6)
-        .setInteractive({ useHandCursor: true });
+    this.time.delayedCall(4400, () => this.renderContinueButton(width, height, false));
+  }
 
+  private renderContinueButton(width: number, height: number, immediate: boolean): void {
+    const button = this.add.text(width / 2, height - 36, '> RETURN TO MENU <', {
+      fontSize: '14px',
+      fontFamily: FONTS.RETRO,
+      color: COLOR_HEX.TEXT_DARK,
+      backgroundColor: COLOR_HEX.CYAN_GLOW,
+      padding: { x: 14, y: 8 },
+    })
+      .setOrigin(0.5, 1)
+      .setAlpha(0)
+      .setDepth(6)
+      .setInteractive({ useHandCursor: true });
+
+    if (immediate) {
+      button.setAlpha(1);
+    } else {
       this.tweens.add({
         targets: button,
         alpha: 1,
@@ -289,56 +356,37 @@ export class EndGameScene extends Phaser.Scene {
         ease: 'Sine.easeInOut',
         delay: 800,
       });
+    }
 
-      const exit = () => this.exitToMenu();
-      button.on('pointerdown', exit);
-      this.input.keyboard?.once('keydown-ENTER', exit);
-      this.input.keyboard?.once('keydown-SPACE', exit);
-      this.input.keyboard?.once('keydown-ESC', exit);
+    button.on('pointerdown', () => this.exitToMenu());
+    this.registerExitListeners();
 
-      a11yManager.announce('Press space or enter to return to the title.', false);
-    });
+    a11yManager.announce('Press space or enter to return to the title.', false);
+  }
+
+  private handleExitKey = (): void => {
+    this.exitToMenu();
+  };
+
+  private registerExitListeners(): void {
+    this.removeExitListeners();
+    this.input.keyboard?.on('keydown-ENTER', this.handleExitKey);
+    this.input.keyboard?.on('keydown-SPACE', this.handleExitKey);
+    this.input.keyboard?.on('keydown-ESC', this.handleExitKey);
+  }
+
+  private removeExitListeners(): void {
+    this.input.keyboard?.off('keydown-ENTER', this.handleExitKey);
+    this.input.keyboard?.off('keydown-SPACE', this.handleExitKey);
+    this.input.keyboard?.off('keydown-ESC', this.handleExitKey);
   }
 
   private exitToMenu(): void {
     if (this.isExiting) return;
     this.isExiting = true;
+    this.removeExitListeners();
     audioManager.playClickTone();
     audioManager.stopMusic(true);
     TransitionManager.fade(this, SCENE_KEYS.MENU, { preferResume: true }, 600);
-  }
-
-  private computeLedger(): JourneyLedger {
-    const state = gameState.getState();
-    const results = state.puzzleResults;
-    const puzzleIds = Object.keys(results);
-    let totalStars = 0;
-    let totalTime = 0;
-    let totalHints = 0;
-    for (const id of puzzleIds) {
-      const r = results[id];
-      totalStars += r.stars ?? 0;
-      totalTime += r.time ?? 0;
-      totalHints += r.hintsUsed ?? 0;
-    }
-
-    return {
-      puzzlesSolved: puzzleIds.length,
-      totalStars,
-      maxStars: puzzleIds.length * 3,
-      totalTimeSec: totalTime,
-      totalHints,
-      shardCount: state.shardsCollected.length,
-      bitStage: state.companion.stage,
-    };
-  }
-
-  private formatDuration(seconds: number): string {
-    if (seconds <= 0) return '0:00';
-    const h = Math.floor(seconds / 3600);
-    const m = Math.floor((seconds % 3600) / 60);
-    const s = Math.floor(seconds % 60);
-    if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    return `${m}:${String(s).padStart(2, '0')}`;
   }
 }

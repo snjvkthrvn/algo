@@ -141,7 +141,7 @@ export class P1_4_TwoSum extends BasePuzzleScene {
       new Phaser.Geom.Rectangle(64, height - 160, width - 360, 120),
     );
     this.cart = new CartDelivery(this);
-    this.cast = new ChamberCast(this, 96, this.fieldYPx - 30, GROUNDS_CAST);
+    this.cast = new ChamberCast(this, 96, this.fieldYPx + 24, GROUNDS_CAST);
     this.rival = new GlitchPairer(this, width - 250, height - 110);
     this.replay = new GroundsReplay(this);
     new BitCompanion(this, { stage: "byte", x: width - 92, y: 100, depth: 40 });
