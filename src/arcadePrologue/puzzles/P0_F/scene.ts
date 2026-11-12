@@ -27,7 +27,7 @@ import {
   PROLOGUE_RUN_UI_KEY,
   resolveReturnScene,
 } from "../../game/algorithmiaIntegration";
-import { SCENE_KEYS } from "../../../config/constants";
+import { COLOR_HEX, SCENE_KEYS } from "../../../config/constants";
 import { playBossEntryBanner } from "../../../ui/BossEntryBanner";
 import { VISUAL_REVAMP_KEYS, getImageAssetPath } from "../../../config/assets";
 import { a11yManager } from "../../../core/A11yManager";
@@ -75,7 +75,8 @@ const SENTINEL_CAST = {
     thrifty: "FLAWLESS.",
     lever: "PULL THE LEVER. SEE THE LITANY SPOKEN TRUE.",
   },
-  bubble: { color: "#bfe3ff", backgroundColor: "#0c1024" },
+  bubble: { color: COLOR_HEX.TEXT_LIGHT, backgroundColor: COLOR_HEX.TEXT_DARK },
+  speechOffset: { x: 192, y: 64 },
 } as const;
 
 export class TheLitanyScene extends Phaser.Scene {
@@ -153,10 +154,22 @@ export class TheLitanyScene extends Phaser.Scene {
     // legible once the gate's light spill pours in.
     this.cast = new ChamberCast(
       this,
-      this.cameras.main.width / 2 + 190,
-      150,
+      this.cameras.main.width / 2 + 192,
+      152,
       SENTINEL_CAST,
     );
+    const sentinel = this.cast.sprite;
+    if (sentinel && !this.reduceMotion) {
+      this.tweens.add({
+        targets: sentinel,
+        scaleY: sentinel.scaleY * 1.03,
+        scaleX: sentinel.scaleX * 0.99,
+        duration: 1200,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut",
+      });
+    }
     this.ghostPulse = new PulseGhost(this);
     mountTransientLegend(
       this,

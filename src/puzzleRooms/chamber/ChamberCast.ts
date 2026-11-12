@@ -35,6 +35,8 @@ export interface ChamberCastConfig {
   tallyVerdicts?: { thrifty: string; lever: string };
   /** Speech bubble palette — barn cream/brown by default. */
   bubble?: { color: string; backgroundColor: string };
+  /** Place speech beside large figures, clear of their head and north plaque. */
+  speechOffset?: { x: number; y: number };
 }
 
 const GRAIN_DEFAULTS: Required<ChamberCastConfig> = {
@@ -60,6 +62,7 @@ const GRAIN_DEFAULTS: Required<ChamberCastConfig> = {
     lever: "Pull the lever by the door — Bit knows a thriftier way.",
   },
   bubble: { color: "#f4e3c1", backgroundColor: "#2e2417" },
+  speechOffset: { x: 0, y: -64 },
 };
 
 export class ChamberCast {
@@ -84,6 +87,7 @@ export class ChamberCast {
       tallyNoun: config.tallyNoun ?? GRAIN_DEFAULTS.tallyNoun,
       tallyVerdicts: config.tallyVerdicts ?? GRAIN_DEFAULTS.tallyVerdicts,
       bubble: config.bubble ?? GRAIN_DEFAULTS.bubble,
+      speechOffset: config.speechOffset ?? GRAIN_DEFAULTS.speechOffset,
     };
     this.keeper = PuzzleRoom.placeKeeper(
       scene,
@@ -93,7 +97,7 @@ export class ChamberCast {
       this.config.keeperScale,
     );
     this.speech = scene.add
-      .text(keeperX, keeperY - 64, "", {
+      .text(keeperX + this.config.speechOffset.x, keeperY + this.config.speechOffset.y, "", {
         fontSize: "9px",
         fontFamily: FONTS.RETRO,
         color: this.config.bubble.color,
@@ -127,7 +131,10 @@ export class ChamberCast {
     if (now - this.lastReactionAt < 6000) return;
     this.lastReactionAt = now;
     if (this.keeper)
-      this.speech.setPosition(this.keeper.x, this.keeper.y - 64);
+      this.speech.setPosition(
+        Math.round((this.keeper.x + this.config.speechOffset.x) / 8) * 8,
+        Math.round((this.keeper.y + this.config.speechOffset.y) / 8) * 8,
+      );
     this.speech.setText(line).setAlpha(1);
     // Keepers putter near the walls; clamp the bubble fully on-screen so
     // long lines don't run off an edge (2026-07 audit: P0-2 + Current Run
