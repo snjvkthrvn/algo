@@ -118,7 +118,7 @@ export class ChamberShell {
     a11yManager.announce("The doors swing open.", true);
     const { width } = this.scene.cameras.main;
     const light = this.scene.add
-      .rectangle(width / 2, 0, DOOR_W, 0, 0xfff2c0, 0.35)
+      .rectangle(width / 2, 0, DOOR_W, 0, COLORS.TEXT_LIGHT, 0.35)
       .setOrigin(0.5, 0)
       .setDepth(59);
     this.scene.tweens.add({
@@ -133,7 +133,15 @@ export class ChamberShell {
       height: 160,
       duration: 480,
       ease: "Sine.easeOut",
-      onComplete: () => onDone?.(),
+      onComplete: () => {
+        this.scene.tweens.add({
+          targets: light,
+          alpha: 0,
+          duration: 240,
+          onComplete: () => light.destroy(),
+        });
+        onDone?.();
+      },
     });
   }
 }

@@ -135,6 +135,7 @@ export class FollowThePathScene extends Phaser.Scene {
   private traceG!: Phaser.GameObjects.Graphics;
   private playerSprite!: Phaser.GameObjects.Sprite;
   private playerGlow!: Phaser.GameObjects.Arc;
+  private playerMoveTween: Phaser.Tweens.Tween | null = null;
   private bit!: BitCompanion;
   private cursorG!: Phaser.GameObjects.Graphics;
   private neighborG!: Phaser.GameObjects.Graphics;
@@ -563,7 +564,7 @@ export class FollowThePathScene extends Phaser.Scene {
   // ── Step validation ─────────────────────────────────────────────────────────
 
   private tryRoamStep(candidate: GridPos): void {
-    if (!this.grid || this.exiting) return;
+    if (!this.grid || this.exiting || this.playerMoveTween?.isPlaying()) return;
     const neighbors = getNeighbors(
       this.grid,
       this.playerPos.row,
@@ -586,7 +587,7 @@ export class FollowThePathScene extends Phaser.Scene {
   }
 
   private tryHop(candidate: GridPos): void {
-    if (!this.grid) return;
+    if (!this.grid || this.playerMoveTween?.isPlaying()) return;
 
     // Must be a neighbor of the current position
     const neighbors = getNeighbors(
@@ -762,7 +763,7 @@ export class FollowThePathScene extends Phaser.Scene {
     this.playerSprite = this.add
       .sprite(x, y, playerKey, 0)
       .setOrigin(0.5, 1)
-      .setScale(0.25)
+      .setScale(1)
       .setDepth(50);
 
     if (!this.anims.exists("p0-walk-down")) {
@@ -798,12 +799,14 @@ export class FollowThePathScene extends Phaser.Scene {
   // ── Player movement ─────────────────────────────────────────────────────────
 
   private positionPlayer(pos: GridPos): void {
+    this.playerMoveTween?.stop();
+    this.playerMoveTween = null;
     const { x, y } = cellWorldPos(pos.row, pos.col);
-    this.playerSprite.setPosition(x, y).setFrame(0);
+    this.playerSprite.stop().setPosition(x, y).setFrame(0);
     this.playerGlow.setPosition(x, y);
   }
 
-  private walkPlayerTo(from: GridPos, to: GridPos): Promise<void> {
+  private walkPlayerTo(from: GridPos, to: GridPos): void {
     const dCol = to.col - from.col;
     const dRow = to.row - from.row;
     let animKey = "p0-walk-down";
@@ -814,27 +817,17 @@ export class FollowThePathScene extends Phaser.Scene {
     this.playerSprite.play(animKey, true);
 
     const { x, y } = cellWorldPos(to.row, to.col);
-    const dur = MOTION.settle.duration;
-
-    return new Promise<void>((resolve) => {
-      this.tweens.add({
-        targets: this.playerSprite,
-        x,
-        y,
-        duration: dur,
-        ease: MOTION.settle.ease,
-        onComplete: () => {
-          this.playerSprite.stop().setFrame(0);
-          resolve();
-        },
-      });
-      this.tweens.add({
-        targets: this.playerGlow,
-        x,
-        y,
-        duration: dur,
-        ease: MOTION.settle.ease,
-      });
+    this.playerMoveTween?.stop();
+    this.playerMoveTween = this.tweens.add({
+      targets: [this.playerSprite, this.playerGlow],
+      x,
+      y,
+      duration: MOTION.walk.duration,
+      ease: MOTION.walk.ease,
+      onComplete: () => {
+        this.playerSprite.stop();
+        this.playerMoveTween = null;
+      },
     });
   }
 

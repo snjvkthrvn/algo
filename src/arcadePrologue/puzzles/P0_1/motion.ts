@@ -4,6 +4,7 @@
  */
 
 export const MOTION = {
+  walk: { duration: 120, ease: 'Linear' },
   enter: { duration: 320, ease: 'Cubic.easeOut' },
   settle: { duration: 240, ease: 'Cubic.easeOut' },
   chant: { duration: 360, ease: 'Sine.easeInOut' },
