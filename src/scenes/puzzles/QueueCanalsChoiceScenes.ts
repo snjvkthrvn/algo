@@ -102,7 +102,7 @@ export class P5_1_FerryQueue extends BasePuzzleScene {
 
     // Slide in from right
     this.tweens.add({ targets: [rect, label], x: slotX, duration: 560, ease: 'Sine.easeOut',
-      onComplete: () => { entry.arriving = false; },
+      onComplete: () => { entry.arriving = false; this.emitPuzzleActionPulse(slotX, y, 'neutral'); },
     });
   }
 
@@ -549,7 +549,7 @@ export class Boss_Reconciler extends BasePuzzleScene {
   private totalMistakes = 0;
 
   // Phase 1 (FIFO) state
-  private fifoQueue: { color: number; id: number; rect: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text }[] = [];
+  private fifoQueue: { color: number; id: number; rect: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text; arriving: boolean }[] = [];
   private fifoServed = 0;
   private fifoNextId = 0;
   private fifoSpawnTimer?: Phaser.Time.TimerEvent;
@@ -578,6 +578,15 @@ export class Boss_Reconciler extends BasePuzzleScene {
 
   create(): void {
     super.create();
+    this.totalMistakes = 0;
+    this.fifoQueue = [];
+    this.fifoServed = 0;
+    this.fifoNextId = 0;
+    this.prioritySlots = [];
+    this.priorityServed = 0;
+    this.rrProcs = [];
+    this.rrIndex = 0;
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.fifoSpawnTimer?.destroy());
     const { width } = this.cameras.main;
 
     this.phaseLabel = this.add.text(width / 2, 152, '', {
@@ -592,45 +601,34 @@ export class Boss_Reconciler extends BasePuzzleScene {
     this.phaseLabel.setText('PHASE 1 — FIFO Queue: click the LEFT-MOST boat');
     this.phaseContainer.removeAll(true);
 
-    const { width, height } = this.cameras.main;
-    const y = height / 2 + 8;
-
-    for (let i = 0; i < 3; i++) {
-      const id = this.fifoNextId++;
-      const color = boatColor(id);
-      const x = width / 2 - 160 + i * 96;
-      const rect = this.add.rectangle(x, y, 80, 56, color, 0.92)
-        .setStrokeStyle(3, 0xe0f8d0, 0.9).setInteractive({ useHandCursor: true });
-      const label = this.add.text(x, y, `#${id + 1}`, {
-        fontSize: '14px', fontFamily: FONTS.RETRO, color: '#081820',
-      }).setOrigin(0.5);
-      const entry = { color, id, rect, label };
-      this.fifoQueue.push(entry);
-      rect.on('pointerdown', () => this.p1Serve(entry));
-    }
-
+    for (let i = 0; i < 3; i++) this.spawnFifoBoat(i * 120);
     this.fifoSpawnTimer = this.time.addEvent({
-      delay: 3500, repeat: -1, callback: () => {
-        if (this.fifoQueue.length >= 4) return;
-        const id = this.fifoNextId++;
-        const color = boatColor(id);
-        const x = width / 2 + 144;
-        const rect = this.add.rectangle(x, y, 80, 56, color, 0.92)
-          .setStrokeStyle(3, 0xe0f8d0, 0.9).setInteractive({ useHandCursor: true });
-        const label = this.add.text(x, y, `#${id + 1}`, {
-          fontSize: '14px', fontFamily: FONTS.RETRO, color: '#081820',
-        }).setOrigin(0.5);
-        const entry = { color, id, rect, label };
-        this.fifoQueue.push(entry);
-        rect.on('pointerdown', () => this.p1Serve(entry));
-        // Slide to correct slot
-        const tx = width / 2 - 160 + (this.fifoQueue.length - 1) * 96;
-        this.tweens.add({ targets: [rect, label], x: tx, duration: 280, ease: 'Power2' });
-      },
+      delay: 3500, repeat: -1, callback: () => this.spawnFifoBoat(),
+    });
+  }
+
+  private spawnFifoBoat(delay = 0): void {
+    if (this.fifoQueue.length >= 4 || this.fifoServed >= 6) return;
+    const { width, height } = this.cameras.main;
+    const id = this.fifoNextId++;
+    const color = boatColor(id);
+    const x = width + 80, y = height / 2 + 8;
+    const tx = width / 2 - 160 + this.fifoQueue.length * 96;
+    const rect = this.add.rectangle(x, y, 80, 56, color, 0.92)
+      .setStrokeStyle(3, COLORS.TEXT_LIGHT, 0.9).setInteractive({ useHandCursor: true });
+    const label = this.add.text(x, y, `#${id + 1}`, {
+      fontSize: '14px', fontFamily: FONTS.RETRO, color: COLOR_HEX.TEXT_DARK,
+    }).setOrigin(0.5);
+    const entry = { color, id, rect, label, arriving: true };
+    this.fifoQueue.push(entry);
+    rect.on('pointerdown', () => this.p1Serve(entry));
+    this.tweens.add({ targets: [rect, label], x: tx, duration: 560, delay, ease: 'Sine.easeOut',
+      onComplete: () => { entry.arriving = false; this.emitPuzzleActionPulse(tx, y, 'neutral'); },
     });
   }
 
   private p1Serve(entry: typeof this.fifoQueue[0]): void {
+    if (entry.arriving || !this.fifoQueue.includes(entry) || this.fifoServed >= 6) return;
     if (this.fifoQueue[0] !== entry) {
       this.totalMistakes++;
       this.attempts++;
@@ -641,6 +639,8 @@ export class Boss_Reconciler extends BasePuzzleScene {
     }
     audioManager.playCorrectTone();
     JuiceSystem.correctBurst(this, entry.rect.x, entry.rect.y);
+    entry.rect.disableInteractive();
+    this.tweens.killTweensOf([entry.rect, entry.label]);
     this.tweens.add({
       targets: [entry.rect, entry.label], x: -80, alpha: 0, duration: 250,
       onComplete: () => { entry.rect.destroy(); entry.label.destroy(); },
@@ -650,12 +650,19 @@ export class Boss_Reconciler extends BasePuzzleScene {
     const { width } = this.cameras.main;
     this.fifoQueue.forEach((b, i) => {
       const tx = width / 2 - 160 + i * 96;
-      this.tweens.add({ targets: [b.rect, b.label], x: tx, duration: 220 });
+      this.tweens.killTweensOf([b.rect, b.label]);
+      b.arriving = true;
+      this.tweens.add({ targets: [b.rect, b.label], x: tx, duration: 240, ease: 'Sine.easeOut',
+        onComplete: () => { b.arriving = false; },
+      });
     });
     if (this.fifoServed >= 6) {
       this.fifoSpawnTimer?.destroy();
       // Clean up remaining boats
-      this.fifoQueue.forEach(b => { b.rect.destroy(); b.label.destroy(); });
+      this.fifoQueue.forEach(b => {
+        this.tweens.killTweensOf([b.rect, b.label]);
+        b.rect.destroy(); b.label.destroy();
+      });
       this.fifoQueue = [];
       this.time.delayedCall(500, () => this.startPhase2());
     }

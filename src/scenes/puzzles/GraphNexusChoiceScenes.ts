@@ -560,7 +560,8 @@ export class P7_4_ComponentFields extends BasePuzzleScene {
   private edges: GEdge[] = [];
   private gfx!: Phaser.GameObjects.Graphics;
   private componentCount = 0;
-  private readonly COMP_COLORS = [0x346856, 0x5050e0, 0xe09020, 0x20a070];
+  private pendingComponents = new Set<number>();
+  private readonly COMP_COLORS = [COLORS.WARNING, COLORS.SUCCESS, COLORS.WARNING, COLORS.TEXT_LIGHT];
 
   constructor() {
     super({ key: SCENE_KEYS.PUZZLE_GN_4 });
@@ -574,6 +575,11 @@ export class P7_4_ComponentFields extends BasePuzzleScene {
 
   create(): void {
     super.create();
+    this.nodes = [];
+    this.edges = [];
+    this.componentCount = 0;
+    this.pendingComponents.clear();
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.pendingComponents.clear());
     const { width, height } = this.cameras.main;
     const cx = width / 2;
     const cy = height / 2 + 16;
@@ -646,27 +652,46 @@ export class P7_4_ComponentFields extends BasePuzzleScene {
   }
 
   private floodFill(startNode: CompNode): void {
-    if (startNode.revealed) {
+    if (startNode.revealed || this.pendingComponents.has(startNode.component)) {
       this.showMessage('Already mapped!', COLORS.TEXT_MUTED);
       return;
     }
 
     const compId = startNode.component;
+    this.pendingComponents.add(compId);
     const compColor = this.COMP_COLORS[compId];
-    const toFill = this.nodes.filter(n => n.component === compId);
+    // Traverse from the actual selected node so the wave follows connected
+    // edges. Reserve the whole component before scheduling any animation.
+    const toFill = [startNode];
+    const seen = new Set([startNode.id]);
+    for (let i = 0; i < toFill.length; i++) {
+      for (const edge of this.edges) {
+        const next = edge.a === toFill[i].id ? edge.b : edge.b === toFill[i].id ? edge.a : -1;
+        if (next < 0 || seen.has(next)) continue;
+        seen.add(next);
+        toFill.push(this.nodes[next]);
+      }
+    }
 
     // BFS-style sequential reveal with delay
     toFill.forEach((node, i) => {
       this.time.delayedCall(i * 120, () => {
         node.revealed = true;
-        node.circle!.setFillStyle(compColor).setStrokeStyle(2, compColor);
-        JuiceSystem.correctBurst(this, node.x, node.y);
-        audioManager.playTone(300 + compId * 80, 60, 'sine');
-        this.drawEdges();
+        node.circle!.disableInteractive().setFillStyle(compColor, 0).setStrokeStyle(2, compColor).setScale(0.75);
+        this.tweens.add({
+          targets: node.circle, fillAlpha: 1, scale: 1, duration: 240, ease: 'Sine.easeOut',
+          onComplete: () => {
+            node.text!.setColor(compColor === COLORS.WARNING ? COLOR_HEX.TEXT_LIGHT : COLOR_HEX.TEXT_DARK);
+            JuiceSystem.correctBurst(this, node.x, node.y);
+            audioManager.playTone(300 + compId * 80, 60, 'sine');
+            this.drawEdges();
+          },
+        });
       });
     });
 
-    this.time.delayedCall(toFill.length * 120 + 100, () => {
+    this.time.delayedCall((toFill.length - 1) * 120 + 280, () => {
+      this.pendingComponents.delete(compId);
       this.componentCount++;
       const counter = this.children.getByName('counter') as Phaser.GameObjects.Text | null;
       if (counter) counter.setText(`Components found: ${this.componentCount} / 3`);

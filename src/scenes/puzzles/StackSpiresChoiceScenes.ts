@@ -22,11 +22,12 @@ export class P4_1_ScrollStack extends BasePuzzleScene {
   private popCount = 0;
   private mistakes = 0;
   private nextLetter = 0;
+  private stackAnimations = 0;
   private pushTimer!: Phaser.Time.TimerEvent;
   private scoreText!: Phaser.GameObjects.Text;
   private readonly TOTAL_POPS = 10;
   private readonly stackCX = 320;
-  private readonly stackBaseY = 360;
+  private get stackBaseY(): number { return this.cameras.main.height - 160; }
   private readonly scrollH = 48;
 
   constructor() {
@@ -42,14 +43,19 @@ export class P4_1_ScrollStack extends BasePuzzleScene {
 
   create(): void {
     super.create();
-    const { width } = this.cameras.main;
+    this.stack = [];
+    this.popCount = 0;
+    this.mistakes = 0;
+    this.nextLetter = 0;
+    this.stackAnimations = 0;
+    const { width, height } = this.cameras.main;
 
     this.add.text(width / 2, 152, 'Click the TOP scroll to pop it off the stack!', {
       fontSize: '11px', fontFamily: FONTS.MONO, color: '#e0f8d0',
       backgroundColor: '#081820', padding: { x: 8, y: 4 },
     }).setOrigin(0.5).setDepth(20);
 
-    this.scoreText = this.add.text(width / 2, 384, `Popped: 0 / ${this.TOTAL_POPS}`, {
+    this.scoreText = this.add.text(width / 2, height - 88, `Popped: 0 / ${this.TOTAL_POPS}`, {
       fontSize: '12px', fontFamily: FONTS.RETRO, color: '#fbbf24',
     }).setOrigin(0.5).setDepth(20);
 
@@ -59,24 +65,28 @@ export class P4_1_ScrollStack extends BasePuzzleScene {
 
     this.pushTimer = this.time.addEvent({
       delay: 5000, repeat: -1,
-      callback: () => { if (this.stack.length < 6) this.pushScroll(); },
+      callback: () => {
+        if (this.stack.length < 6 && this.stackAnimations === 0 && this.popCount < this.TOTAL_POPS) this.pushScroll();
+      },
     });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.pushTimer.destroy());
   }
 
   private topY(): number {
-    return this.stackBaseY - this.stack.length * (this.scrollH + 4);
+    return this.stackBaseY - this.stack.length * (this.scrollH + 8);
   }
 
   private pushScroll(): void {
     const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     const letter = letters[this.nextLetter++ % letters.length];
     const color = SCROLL_COLORS[this.stack.length % SCROLL_COLORS.length];
-    const targetY = this.topY() - (this.scrollH + 4);
+    const targetY = this.topY() - (this.scrollH + 8);
+    const startY = targetY - 80;
 
-    const rect = this.add.rectangle(this.stackCX, this.stackBaseY - 80, 280, this.scrollH, color, 0.92)
+    const rect = this.add.rectangle(this.stackCX, startY, 280, this.scrollH, color, 0.92)
       .setStrokeStyle(2, 0xe0f8d0, 0.7)
       .setInteractive({ useHandCursor: true });
-    const label = this.add.text(this.stackCX, this.stackBaseY - 80, letter, {
+    const label = this.add.text(this.stackCX, startY, letter, {
       fontSize: '20px', fontFamily: FONTS.RETRO, color: '#081820',
     }).setOrigin(0.5);
 
@@ -84,7 +94,13 @@ export class P4_1_ScrollStack extends BasePuzzleScene {
     this.stack.push(entry);
     rect.on('pointerdown', () => this.tryPop(entry));
 
-    this.tweens.add({ targets: [rect, label], y: targetY, duration: 300, ease: 'Power2.easeOut' });
+    this.stackAnimations++;
+    this.tweens.add({ targets: [rect, label], y: targetY, duration: 320, delay: (this.stack.length - 1) * 80,
+      ease: 'Sine.easeOut', onComplete: () => {
+        this.stackAnimations--;
+        this.emitPuzzleActionPulse(rect.x, rect.y, 'neutral');
+      },
+    });
     this.refreshTopIndicator();
   }
 
@@ -96,6 +112,7 @@ export class P4_1_ScrollStack extends BasePuzzleScene {
   }
 
   private tryPop(entry: typeof this.stack[0]): void {
+    if (this.stackAnimations > 0 || !this.stack.includes(entry) || this.popCount >= this.TOTAL_POPS) return;
     if (this.stack[this.stack.length - 1] !== entry) {
       this.mistakes++;
       this.attempts++;
@@ -108,9 +125,12 @@ export class P4_1_ScrollStack extends BasePuzzleScene {
     audioManager.playCorrectTone();
     JuiceSystem.correctBurst(this, entry.rect.x, entry.rect.y);
     this.stack.pop();
+    this.stackAnimations++;
+    entry.rect.disableInteractive();
+    this.tweens.killTweensOf([entry.rect, entry.label]);
     this.tweens.add({
       targets: [entry.rect, entry.label], x: entry.rect.x + 200, alpha: 0, duration: 280, ease: 'Power2.easeIn',
-      onComplete: () => { entry.rect.destroy(); entry.label.destroy(); },
+      onComplete: () => { entry.rect.destroy(); entry.label.destroy(); this.stackAnimations--; },
     });
     this.popCount++;
     this.scoreText.setText(`Popped: ${this.popCount} / ${this.TOTAL_POPS}`);
@@ -630,6 +650,7 @@ export class P4_4_TowerOfMemory extends BasePuzzleScene {
 export class Boss_Recursion extends BasePuzzleScene {
   private phaseLabel!: Phaser.GameObjects.Text;
   private totalMistakes = 0;
+  private stackBusy = false;
 
   // Phase 1 state
   private p1Stack: { rect: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text }[] = [];
@@ -666,6 +687,14 @@ export class Boss_Recursion extends BasePuzzleScene {
 
   create(): void {
     super.create();
+    this.totalMistakes = 0;
+    this.stackBusy = false;
+    this.p1Stack = [];
+    this.p1Pops = 0;
+    this.p2StackLetters = [];
+    this.p2StackDisplay = [];
+    this.p2Tiles = [];
+    this.p3Nodes = [];
     const { width } = this.cameras.main;
     this.phaseLabel = this.add.text(width / 2, 152, '', {
       fontSize: '11px', fontFamily: FONTS.RETRO, color: '#06b6d4',
@@ -688,19 +717,26 @@ export class Boss_Recursion extends BasePuzzleScene {
   private beginPhase1(): void {
     this.phaseLabel.setText('PHASE 1: Pop only the TOP scroll');
     const { width } = this.cameras.main;
-    const cx = width / 2, base = 360;
+    const cx = width / 2, base = 448;
+    this.stackBusy = true;
     this.add.rectangle(cx, base + 8, 280, 6, 0x346856, 1);
     for (let i = 0; i < 4; i++) {
-      const y = base - i * 44;
+      const y = base - i * 48;
       const color = SCROLL_COLORS[i];
-      const rect = this.add.rectangle(cx, y, 264, 40, color, 0.9)
+      const rect = this.add.rectangle(cx, y - 80, 264, 40, color, 0.9)
         .setStrokeStyle(2, 0xe0f8d0, 0.5).setInteractive({ useHandCursor: true });
-      const lbl = this.add.text(cx, y, 'ABCDE'[i], {
+      const lbl = this.add.text(cx, y - 80, 'ABCDE'[i], {
         fontSize: '16px', fontFamily: FONTS.RETRO, color: '#081820',
       }).setOrigin(0.5);
       const entry = { rect, label: lbl };
       this.p1Stack.push(entry);
       rect.on('pointerdown', () => this.p1Pop(entry));
+      this.tweens.add({ targets: [rect, lbl], y, duration: 320, delay: i * 100, ease: 'Sine.easeOut',
+        onComplete: () => {
+          this.emitPuzzleActionPulse(cx, y, 'neutral');
+          if (i === 3) this.stackBusy = false;
+        },
+      });
     }
     this.p1RefreshTop();
   }
@@ -713,6 +749,7 @@ export class Boss_Recursion extends BasePuzzleScene {
   }
 
   private p1Pop(entry: typeof this.p1Stack[0]): void {
+    if (this.stackBusy || !this.p1Stack.includes(entry)) return;
     if (this.p1Stack[this.p1Stack.length - 1] !== entry) {
       this.totalMistakes++; this.attempts++;
       audioManager.playWrongTone();
@@ -723,19 +760,24 @@ export class Boss_Recursion extends BasePuzzleScene {
     audioManager.playCorrectTone();
     JuiceSystem.correctBurst(this, entry.rect.x, entry.rect.y);
     this.p1Stack.pop();
+    this.stackBusy = true;
+    entry.rect.disableInteractive();
     this.tweens.add({
-      targets: [entry.rect, entry.label], x: entry.rect.x + 180, alpha: 0, duration: 220,
-      onComplete: () => { entry.rect.destroy(); entry.label.destroy(); },
+      targets: [entry.rect, entry.label], x: entry.rect.x + 184, alpha: 0, duration: 240,
+      onComplete: () => {
+        entry.rect.destroy(); entry.label.destroy();
+        if (this.p1Stack.length === 0 || this.p1Pops >= this.P1_TARGET) this.beginPhase2();
+        else this.stackBusy = false;
+      },
     });
     this.p1Pops++;
     this.p1RefreshTop();
-    if (this.p1Pops >= this.P1_TARGET || this.p1Stack.length === 0)
-      this.time.delayedCall(500, () => this.beginPhase2());
   }
 
   // ─── Phase 2: palindrome ─────────────────────────────────────────────────
 
   private beginPhase2(): void {
+    this.stackBusy = false;
     this.phaseLabel.setText('PHASE 2: Push first half, pop to compare');
     const { width, height } = this.cameras.main;
     const word = this.p2Word;
@@ -743,7 +785,7 @@ export class Boss_Recursion extends BasePuzzleScene {
     this.p2PushCursor = 0;
     this.p2PopCursor = word.length - 1;
     this.p2PushPhase = true;
-    const tileW = 52;
+    const tileW = 56;
     const startX = width / 2 - (word.length * tileW) / 2 + tileW / 2;
     const y = height / 2 + 24;
 
@@ -762,17 +804,23 @@ export class Boss_Recursion extends BasePuzzleScene {
   }
 
   private p2Click(idx: number): void {
+    if (this.stackBusy) return;
     const word = this.p2Word;
     const half = Math.floor(word.length / 2);
-    const cx = 520, base = 300;
+    const cx = this.cameras.main.width / 2 + 192, base = 352;
 
     if (this.p2PushPhase) {
       if (idx !== this.p2PushCursor) { this.totalMistakes++; audioManager.playWrongTone(); return; }
       this.p2StackLetters.push(word[idx]);
-      const sy = base - this.p2StackDisplay.length * 36;
-      const r = this.add.rectangle(cx, sy, 72, 32, 0x06b6d4, 0.8).setStrokeStyle(1, 0xe0f8d0);
-      const l = this.add.text(cx, sy, word[idx], { fontSize: '14px', fontFamily: FONTS.RETRO, color: '#081820' }).setOrigin(0.5);
+      const sy = base - this.p2StackDisplay.length * 40;
+      const source = this.p2Tiles[idx];
+      const r = this.add.rectangle(source.x, source.y, 72, 32, COLORS.SUCCESS, 0.8).setStrokeStyle(1, COLORS.TEXT_LIGHT);
+      const l = this.add.text(source.x, source.y, word[idx], { fontSize: '14px', fontFamily: FONTS.RETRO, color: '#081820' }).setOrigin(0.5);
       this.p2StackDisplay.push({ rect: r, label: l });
+      this.stackBusy = true;
+      this.tweens.add({ targets: [r, l], x: cx, y: sy, duration: 320, ease: 'Sine.easeInOut',
+        onComplete: () => { this.stackBusy = false; this.emitPuzzleActionPulse(cx, sy, 'correct'); },
+      });
       (this.p2Tiles[idx].list[0] as Phaser.GameObjects.Rectangle).setFillStyle(0x2a4a2a);
       this.p2PushCursor++;
       audioManager.playTone(440 + this.p2PushCursor * 40, 60, 'square');
@@ -785,16 +833,22 @@ export class Boss_Recursion extends BasePuzzleScene {
       if (idx !== this.p2PopCursor) { this.totalMistakes++; audioManager.playWrongTone(); return; }
       const expected = this.p2StackLetters.pop()!;
       const top = this.p2StackDisplay.pop()!;
-      this.tweens.add({ targets: [top.rect, top.label], alpha: 0, duration: 150, onComplete: () => { top.rect.destroy(); top.label.destroy(); } });
+      this.stackBusy = true;
+      const target = this.p2Tiles[idx];
+      this.tweens.add({ targets: [top.rect, top.label], x: target.x, y: target.y, alpha: 0, duration: 320, ease: 'Sine.easeInOut',
+        onComplete: () => {
+          top.rect.destroy(); top.label.destroy();
+          if (this.p2StackLetters.length === 0) {
+            this.p2Tiles.forEach(t => t.destroy());
+            this.p2Tiles = [];
+            this.beginPhase3();
+          } else this.stackBusy = false;
+        },
+      });
       if (word[idx] !== expected) { this.totalMistakes++; audioManager.playWrongTone(); JuiceSystem.wrongBurst(this, (this.p2Tiles[idx] as Phaser.GameObjects.Container).x, (this.p2Tiles[idx] as Phaser.GameObjects.Container).y); }
       else { audioManager.playCorrectTone(); JuiceSystem.correctBurst(this, (this.p2Tiles[idx] as Phaser.GameObjects.Container).x, (this.p2Tiles[idx] as Phaser.GameObjects.Container).y); }
       (this.p2Tiles[idx].list[0] as Phaser.GameObjects.Rectangle).setFillStyle(0x2a4a2a);
       this.p2PopCursor--;
-      if (this.p2StackLetters.length === 0) {
-        this.p2Tiles.forEach(t => t.destroy());
-        this.p2Tiles = [];
-        this.time.delayedCall(600, () => this.beginPhase3());
-      }
     }
   }
 
