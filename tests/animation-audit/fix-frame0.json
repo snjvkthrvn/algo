@@ -1,0 +1,393 @@
+{
+  "fixed-Boss_Archivist": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-Boss_Echo": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-Boss_MirrorSerpent": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-Boss_ProtocolOmega": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-Boss_Reconciler": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-Boss_Recursion": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-Boss_Sentinel": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-Boss_Shuffler": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-P0_1_FollowThePath": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-P3_1_NameplateGates": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-P3_2_FrequencyForge": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-P3_3_AnagramGardens": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-P3_4_CacheCavern": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-P4_1_ScrollStack": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-P5_1_FerryQueue": {
+    "extrema": [
+      [
+        4,
+        9
+      ],
+      [
+        21,
+        23
+      ],
+      [
+        25,
+        33
+      ]
+    ],
+    "pureWhite": false
+  },
+  "fixed-P7_2_ShortestPath": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-P7_3_CycleCourt": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-P7_4_ComponentFields": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-P8_1_EchoChamber": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-P8_2_WeightedStaircase": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-P8_3_GrandArchive": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-P8_4_HallOfPatterns": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  },
+  "fixed-PrologueScene": {
+    "extrema": [
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "pureWhite": true
+  }
+}
