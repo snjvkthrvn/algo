@@ -15,6 +15,7 @@ import Phaser from "phaser";
 import { FONTS } from "../../config/constants";
 import { MIRROR_CROSSING_KEYS } from "../../config/assets";
 import { audioManager } from "../../core/AudioManager";
+import { prefersReducedMotion } from "../../utils/motionPreference";
 import { firstSnag } from "./runPlan";
 import type { RunGeometry } from "./runRules";
 
@@ -24,6 +25,7 @@ const GAP_W = 16;
 interface FloatPiece {
   readonly letter: string;
   readonly container: Phaser.GameObjects.Container;
+  readonly visual: Phaser.GameObjects.Container;
 }
 
 export class FloatRun {
@@ -37,23 +39,37 @@ export class FloatRun {
   private tangle: Phaser.GameObjects.Graphics;
   private letters: string[] = [];
   private busy = false;
+  private generation = 0;
+  private pendingResolvers = new Set<(completed: boolean) => void>();
+  private readonly handleShutdown = () => this.destroy();
 
   constructor(
     scene: Phaser.Scene,
     laneY: number,
     walkY: number,
-    reduceMotion: boolean,
+    reduceMotion?: boolean,
   ) {
     this.scene = scene;
     this.laneY = laneY;
     this.walkY = walkY;
-    this.reduceMotion = reduceMotion;
+    this.reduceMotion = prefersReducedMotion(reduceMotion);
     this.frame = scene.add.graphics().setDepth(26);
     this.tangle = scene.add.graphics().setDepth(27);
+    this.scene.events?.once?.(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown);
   }
 
   get isBusy(): boolean {
     return this.busy;
+  }
+
+  private cancelPending(): void {
+    this.generation++;
+    this.busy = false;
+    const resolvers = Array.from(this.pendingResolvers);
+    for (const resolve of resolvers) {
+      resolve(false);
+    }
+    this.pendingResolvers.clear();
   }
 
   geometry(): RunGeometry {
@@ -64,37 +80,45 @@ export class FloatRun {
     };
   }
 
-  floatX(index: number): number {
+  floatX(index: number, countOverride?: number): number {
     const { width } = this.scene.cameras.main;
-    const count = Math.max(1, this.floats.length);
+    const count = Math.max(
+      1,
+      countOverride ?? this.letters.length ?? this.floats.length,
+    );
     const rowW = count * FLOAT_W + (count - 1) * GAP_W;
     const startX = Math.round((width / 2 - 40 - rowW / 2) / 8) * 8;
     return startX + FLOAT_W / 2 + index * (FLOAT_W + GAP_W);
   }
 
   setRound(letters: ReadonlyArray<string>): void {
-    this.floats.forEach((piece) => piece.container.destroy());
+    this.cancelPending();
+    this.floats.forEach((piece) => {
+      this.scene.tweens.killTweensOf(piece.visual);
+      this.scene.tweens.killTweensOf(piece.container);
+      piece.container.destroy();
+    });
     this.letters = [...letters];
+    // With this.letters set, buildFloat immediately resolves exact anchors
     this.floats = letters.map((letter, i) => this.buildFloat(letter, i));
-    // Re-place after the array is complete: floatX depends on the full
-    // count, so positions assigned mid-construction are wrong.
-    this.floats.forEach((piece, i) =>
-      piece.container.setPosition(this.floatX(i), this.laneY),
-    );
     this.frame.clear();
     this.tangle.clear();
   }
 
   private buildFloat(letter: string, index: number): FloatPiece {
+    const x = this.floatX(index);
     const container = this.scene.add
-      .container(this.floatX(index), this.laneY)
+      .container(x, this.laneY)
       .setDepth(20);
-    container.add(
+    const visual = this.scene.add.container(0, 0);
+    container.add(visual);
+
+    visual.add(
       this.scene.add
         .ellipse(0, 0, FLOAT_W, FLOAT_W - 14, 0x7a6248, 1)
         .setStrokeStyle(3, 0x4e3e2c, 1),
     );
-    container.add(
+    visual.add(
       this.scene.add
         .text(0, 0, letter, {
           fontSize: "16px",
@@ -103,17 +127,24 @@ export class FloatRun {
         })
         .setOrigin(0.5),
     );
+
     if (!this.reduceMotion) {
+      // Guaranteed non-zero gentle buoyancy (3.5 to 5px) and subtle current drift (1.5px)
+      const sign = index % 2 === 0 ? 1 : -1;
+      const bobAmp = 3.5 + (index % 3) * 0.75;
+      const driftAmp = sign * 1.5;
       this.scene.tweens.add({
-        targets: container,
-        y: this.laneY + Phaser.Math.Between(-4, 4),
-        duration: Phaser.Math.Between(1200, 1900),
+        targets: visual,
+        y: sign * bobAmp,
+        x: driftAmp,
+        duration: 1400 + (index % 4) * 150,
         yoyo: true,
         repeat: -1,
         ease: "Sine.easeInOut",
       });
     }
-    return { letter, container };
+
+    return { letter, container, visual };
   }
 
   /** Paint the net over [left..right] and its snag, if any. Returns snag. */
@@ -167,32 +198,53 @@ export class FloatRun {
     right: number,
     postX: number,
     success: boolean,
-  ): Promise<void> {
-    if (this.busy) return Promise.resolve();
+  ): Promise<boolean> {
+    if (this.busy) return Promise.resolve(false);
     this.busy = true;
+    const opGen = ++this.generation;
     audioManager.playTone(success ? 620 : 150, 160, success ? "triangle" : "square");
     if (!success) {
       this.splashAt((this.floatX(left) + this.floatX(right)) / 2);
       this.busy = false;
-      return Promise.resolve();
+      return Promise.resolve(true);
     }
     const claimed = this.floats.slice(left, right + 1);
-    const flights = claimed.map(
-      (piece, i) =>
-        new Promise<void>((resolve) =>
-          this.scene.tweens.add({
-            targets: piece.container,
-            x: postX,
-            y: this.laneY - 70 - i * 6,
-            alpha: 0.85,
-            duration: this.reduceMotion ? 60 : 380 + i * 60,
-            ease: "Quad.easeOut",
-            onComplete: () => resolve(),
-          }),
-        ),
-    );
-    return Promise.all(flights).then(() => {
-      this.busy = false;
+    claimed.forEach((piece) => {
+      this.scene.tweens.killTweensOf(piece.visual);
+      piece.visual.setPosition(0, 0);
+    });
+
+    return new Promise<boolean>((resolve) => {
+      const settle = (completed: boolean) => {
+        if (!this.pendingResolvers.has(settle)) return;
+        this.pendingResolvers.delete(settle);
+        resolve(completed);
+      };
+      this.pendingResolvers.add(settle);
+
+      const flights = claimed.map(
+        (piece, i) =>
+          new Promise<void>((flightDone) =>
+            this.scene.tweens.add({
+              targets: piece.container,
+              x: postX,
+              y: this.laneY - 70 - i * 6,
+              alpha: 0.85,
+              duration: this.reduceMotion ? 60 : 380 + i * 60,
+              ease: "Quad.easeOut",
+              onComplete: () => flightDone(),
+            }),
+          ),
+      );
+
+      Promise.all(flights).then(() => {
+        if (this.generation !== opGen) {
+          settle(false);
+          return;
+        }
+        this.busy = false;
+        settle(true);
+      });
     });
   }
 
@@ -221,5 +273,27 @@ export class FloatRun {
       const obj = bit as unknown as { x: number; y: number };
       return { x: obj.x, y: obj.y };
     });
+  }
+
+  destroy(): void {
+    this.scene.events?.off?.(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown);
+    this.cancelPending();
+    this.floats.forEach((piece) => {
+      this.scene.tweens.killTweensOf(piece.visual);
+      this.scene.tweens.killTweensOf(piece.container);
+      piece.container.destroy();
+    });
+    this.floats = [];
+    this.debris.forEach((bit) => {
+      if (
+        bit &&
+        typeof (bit as unknown as { destroy: () => void }).destroy === "function"
+      ) {
+        (bit as unknown as { destroy: () => void }).destroy();
+      }
+    });
+    this.debris = [];
+    if (this.frame?.active) this.frame.destroy();
+    if (this.tangle?.active) this.tangle.destroy();
   }
 }

@@ -262,7 +262,8 @@ export class P1_1_BubbleSort extends BasePuzzleScene {
       this.cast.onSpillStreak();
     }
 
-    void this.lane.animateTrade(gap).then(() => {
+    void this.lane.animateTrade(gap).then((completed) => {
+      if (!completed) return;
       a11yManager.announce(`Traded crates ${gap + 1} and ${gap + 2}.`, false);
       if (isSortedAscending(this.values)) void this.onRowSorted();
     });

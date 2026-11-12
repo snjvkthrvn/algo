@@ -19,6 +19,8 @@ import { gameState } from "../core/GameStateManager";
 import { eventBus, GameEvents } from "../core/EventBus";
 import { BitStage } from "../data/types";
 import { progressionSystem } from "./ProgressionSystem";
+import { prefersReducedMotion } from "../utils/motionPreference";
+import { computeRegionBadgeLayout } from "./hudLayout";
 
 const BIT_STAGE_GLYPH: Record<BitStage, string> = {
   [BitStage.SPARK]: "*",
@@ -95,7 +97,7 @@ export class HUDManager {
     this.regionText.setAlpha(0);
     this.container.add(this.regionText);
 
-    this.encountersText = scene.add.text(24, 46, "", {
+    this.encountersText = scene.add.text(24, 56, "", {
       fontSize: "8px",
       fontFamily: FONTS.RETRO,
       color: COLOR_HEX.TEXT_LIGHT,
@@ -139,18 +141,30 @@ export class HUDManager {
     this.objectiveHintText.setWordWrapWidth(wrapW, true);
 
     this.controlsStripText.setPosition(midX, snap8(height - 12));
-    this.regionText.setPosition(snap8(24), snap8(16));
+    this.layoutRegionBadges();
+  }
+
+  /**
+   * Layout region and encounters badges so encountersText sits below
+   * regionText with at least an 8px gap and 8px grid-snapped anchors.
+   */
+  private layoutRegionBadges(): void {
+    if (!this.regionText?.active) return;
+    const regionHeight = Math.max(this.regionText.height, 28);
+    const layout = computeRegionBadgeLayout({
+      startX: 24,
+      startY: 16,
+      regionHeight,
+      minGap: 8,
+    });
+    this.regionText.setPosition(layout.regionX, layout.regionY);
     if (this.encountersText?.active) {
-      this.encountersText.setPosition(snap8(24), snap8(46));
+      this.encountersText.setPosition(layout.encountersX, layout.encountersY);
     }
   }
 
   private prefersReducedMotion(): boolean {
-    return (
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
+    return prefersReducedMotion();
   }
 
   /**
@@ -249,7 +263,7 @@ export class HUDManager {
     this.scene.tweens.killTweensOf(this.objectiveHintText);
     this.objectiveHintText.setText(trimmed);
     this.objectiveHintText.setAlpha(trimmed ? 0.9 : 0);
-    if (trimmed) {
+    if (trimmed && !this.prefersReducedMotion()) {
       this.scene.tweens.add({
         targets: this.objectiveHintText,
         alpha: 0,
@@ -285,13 +299,15 @@ export class HUDManager {
     // Diegetic-UI rule (docs/VISION.md §5 wound #3): greet, then get out of
     // the way. A persistent footer legend reads as a website; the pause
     // overlay stays the keybind reference.
-    scene.tweens.add({
-      targets: this.controlsStripText,
-      alpha: 0,
-      duration: 600,
-      delay: 7000,
-      ease: "Sine.easeIn",
-    });
+    if (!this.prefersReducedMotion()) {
+      scene.tweens.add({
+        targets: this.controlsStripText,
+        alpha: 0,
+        duration: 600,
+        delay: 7000,
+        ease: "Sine.easeIn",
+      });
+    }
   }
 
   private readonly handlePuzzleComplete = () => {
@@ -324,6 +340,7 @@ export class HUDManager {
     ledger += bossCompleted ? "[x]" : "[B]";
 
     this.encountersText.setText(`ENCOUNTERS: ${ledger}`);
+    this.layoutRegionBadges();
   }
 
   private refreshBitStatus(): void {
@@ -353,9 +370,10 @@ export class HUDManager {
       : name;
 
     this.activeRegionId = presentation?.id ?? null;
-    this.refreshEncountersText();
-
     this.regionText.setText(label);
+    this.refreshEncountersText();
+    this.layoutRegionBadges();
+
     this.scene.tweens.killTweensOf(this.regionText);
     this.scene.tweens.killTweensOf(this.encountersText);
 
@@ -398,6 +416,7 @@ export class HUDManager {
 
     if (this.prefersReducedMotion()) {
       this.regionText.setText(persistentLabel);
+      this.layoutRegionBadges();
       this.regionText.setAlpha(0.65);
       if (this.encountersText.text) this.encountersText.setAlpha(0.65);
       const sub = subtitle.trim();
@@ -512,6 +531,7 @@ export class HUDManager {
 
     // Also set persistent region text
     this.regionText.setText(persistentLabel);
+    this.layoutRegionBadges();
   }
 
   private createJourneyRail(

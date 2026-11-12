@@ -10,6 +10,7 @@ import { COLORS, COLOR_HEX, FONTS, SCENE_KEYS } from '../../config/constants';
 import { VISUAL_REVAMP_KEYS } from '../../config/assets';
 import { JuiceSystem } from '../../systems/JuiceSystem';
 import { audioManager } from '../../core/AudioManager';
+import { prefersReducedMotion } from '../../utils/motionPreference';
 
 // ─── shared palette helpers ──────────────────────────────────────────────────
 
@@ -175,6 +176,7 @@ export class P5_2_BfsLocks extends BasePuzzleScene {
   private lit: Set<string> = new Set();
   private cells: Map<string, { rect: Phaser.GameObjects.Rectangle }> = new Map();
   private mistakes = 0;
+  private isCompleted = false;
   private readonly COLS = 5;
   private readonly ROWS = 5;
 
@@ -191,6 +193,11 @@ export class P5_2_BfsLocks extends BasePuzzleScene {
 
   create(): void {
     super.create();
+    this.lit.clear();
+    this.cells.clear();
+    this.mistakes = 0;
+    this.isCompleted = false;
+
     const { width, height } = this.cameras.main;
 
     this.add.text(width / 2, 152, 'Click any cell ADJACENT to a flooded cell (gold).', {
@@ -217,19 +224,113 @@ export class P5_2_BfsLocks extends BasePuzzleScene {
       }
     }
 
-    // Seed: center (2,2)
-    this.flood(2, 2);
+    // Seed: center (2,2) with initial silent flood
+    this.flood(2, 2, false);
   }
 
-  private flood(r: number, c: number): void {
+  private getUnfloodedNeighbors(r: number, c: number): Array<[number, number]> {
+    return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].filter(
+      ([nr, nc]) =>
+        nr >= 0 &&
+        nr < this.ROWS &&
+        nc >= 0 &&
+        nc < this.COLS &&
+        !this.lit.has(`${nr},${nc}`),
+    ) as Array<[number, number]>;
+  }
+
+  private isAdjacentExcept(r: number, c: number, exceptKey: string): boolean {
+    return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].some(
+      ([nr, nc]) => {
+        const key = `${nr},${nc}`;
+        return (
+          nr >= 0 &&
+          nr < this.ROWS &&
+          nc >= 0 &&
+          nc < this.COLS &&
+          key !== exceptKey &&
+          this.lit.has(key)
+        );
+      },
+    );
+  }
+
+  private flood(r: number, c: number, animateWave = true): void {
     const key = `${r},${c}`;
+    const unfloodedNeighbors = this.getUnfloodedNeighbors(r, c);
+    const newFrontierNeighbors = unfloodedNeighbors.filter(
+      ([nr, nc]) => !this.isAdjacentExcept(nr, nc, key),
+    );
+
     this.lit.add(key);
     const cell = this.cells.get(key);
+    const isReduced = prefersReducedMotion();
+
     if (cell) {
-      this.tweens.add({ targets: cell.rect, fillColor: 0xfbbf24, duration: 200 });
-      cell.rect.setStrokeStyle(3, 0x06b6d4, 1);
+      this.tweens.killTweensOf(cell.rect);
+      cell.rect.setScale(1, 1).setFillStyle(COLORS.SUCCESS, 1).setStrokeStyle(3, COLORS.TEXT_LIGHT, 1);
+
+      if (!isReduced && animateWave) {
+        // Show the visited state immediately; motion carries the wave outward.
+        this.tweens.add({
+          targets: cell.rect,
+          scaleX: 1.07,
+          scaleY: 1.07,
+          duration: 100,
+          yoyo: true,
+          ease: 'Quad.easeInOut',
+          onComplete: () => {
+            cell.rect.setScale(1, 1);
+          },
+        });
+
+        // Visited-state wave; cyan remains on the actionable frontier.
+        const ring = this.add.circle(cell.rect.x, cell.rect.y, 22)
+          .setStrokeStyle(2, COLORS.SUCCESS, 0.95)
+          .setDepth(25);
+        this.tweens.add({
+          targets: ring,
+          scale: 2.3,
+          alpha: 0,
+          duration: 280,
+          ease: 'Quad.easeOut',
+          onComplete: () => ring.destroy(),
+        });
+      } else {
+        // Static visited state under reduced motion.
+        cell.rect.setFillStyle(COLORS.SUCCESS, 1);
+        cell.rect.setScale(1, 1);
+      }
     }
+
+    // Refresh frontier styling
     this.highlightFrontier();
+
+    // Wave to newly opened frontier cells
+    if (!isReduced && animateWave && newFrontierNeighbors.length > 0) {
+      newFrontierNeighbors.forEach(([nr, nc], index) => {
+        const neighborCell = this.cells.get(`${nr},${nc}`);
+        if (!neighborCell) return;
+        const delayMs = 60 + index * 40;
+
+        this.time.delayedCall(delayMs, () => {
+          if (!neighborCell.rect.active || this.lit.has(`${nr},${nc}`)) return;
+          this.emitPuzzleActionPulse(neighborCell.rect.x, neighborCell.rect.y, 'neutral');
+          this.tweens.killTweensOf(neighborCell.rect);
+          this.tweens.add({
+            targets: neighborCell.rect,
+            scaleX: 1.06,
+            scaleY: 1.06,
+            duration: 110,
+            yoyo: true,
+            ease: 'Sine.easeInOut',
+            onComplete: () => {
+              neighborCell.rect.setScale(1, 1);
+            },
+          });
+        });
+      });
+    }
   }
 
   private highlightFrontier(): void {
@@ -238,16 +339,23 @@ export class P5_2_BfsLocks extends BasePuzzleScene {
       const [r, c] = key.split(',').map(Number);
       const adjacent = this.isAdjacent(r, c);
       cell.rect.setFillStyle(adjacent ? 0x0e6b8f : 0x1a3a5c, 0.9);
+      cell.rect.setStrokeStyle(2, adjacent ? 0x06b6d4 : 0x346856, adjacent ? 0.9 : 0.8);
     });
   }
 
   private isAdjacent(r: number, c: number): boolean {
-    return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].some(
-      ([nr, nc]) => nr >= 0 && nr < this.ROWS && nc >= 0 && nc < this.COLS && this.lit.has(`${nr},${nc}`)
+    return [[r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].some(
+      ([nr, nc]) =>
+        nr >= 0 &&
+        nr < this.ROWS &&
+        nc >= 0 &&
+        nc < this.COLS &&
+        this.lit.has(`${nr},${nc}`),
     );
   }
 
   private tryFlood(r: number, c: number): void {
+    if (this.isCompleted) return;
     const key = `${r},${c}`;
     if (this.lit.has(key)) return;
 
@@ -264,9 +372,10 @@ export class P5_2_BfsLocks extends BasePuzzleScene {
     audioManager.playCorrectTone();
     const cell = this.cells.get(key)!;
     JuiceSystem.correctBurst(this, cell.rect.x, cell.rect.y);
-    this.flood(r, c);
+    this.flood(r, c, true);
 
     if (this.lit.size === this.COLS * this.ROWS) {
+      this.isCompleted = true;
       this.time.delayedCall(400, () => {
         const stars = this.mistakes === 0 ? 3 : this.mistakes <= 3 ? 2 : 1;
         this.onPuzzleComplete(stars);

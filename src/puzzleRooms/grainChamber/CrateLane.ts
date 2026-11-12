@@ -15,6 +15,7 @@ import Phaser from "phaser";
 import { FONTS } from "../../config/constants";
 import { GRAIN_CHAMBER_KEYS } from "../../config/assets";
 import { audioManager } from "../../core/AudioManager";
+import { prefersReducedMotion } from "../../utils/motionPreference";
 import type { LaneGeometry } from "./chamberRules";
 
 const CRATE_W = 64;
@@ -32,10 +33,16 @@ export class CrateLane {
   private crates: Crate[] = [];
   private laneY: number;
   private animating = false;
+  private reduceMotion?: boolean;
+  private generation = 0;
+  private pendingResolvers = new Set<(completed: boolean) => void>();
+  private readonly handleShutdown = () => this.destroy();
 
-  constructor(scene: Phaser.Scene, laneY: number) {
+  constructor(scene: Phaser.Scene, laneY: number, reduceMotion?: boolean) {
     this.scene = scene;
     this.laneY = laneY;
+    this.reduceMotion = reduceMotion;
+    this.scene.events?.once?.(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown);
   }
 
   geometry(): LaneGeometry {
@@ -58,11 +65,37 @@ export class CrateLane {
     return this.animating;
   }
 
-  /** (Re)build crates for a working row. Existing crates are destroyed. */
+  private cancelPending(): void {
+    this.generation++;
+    this.animating = false;
+    const resolvers = Array.from(this.pendingResolvers);
+    for (const resolve of resolvers) {
+      resolve(false);
+    }
+    this.pendingResolvers.clear();
+  }
+
+  /** (Re)build crates for a working row. Existing crates are cleanly destroyed. */
   setRow(values: ReadonlyArray<number>): void {
-    this.crates.forEach((crate) => crate.container.destroy());
+    this.cancelPending();
+    this.crates.forEach((crate) => {
+      this.scene.tweens.killTweensOf(crate.container);
+      this.scene.tweens.killTweensOf(crate.sprout);
+      crate.container.destroy();
+    });
     this.crates = values.map((value) => this.buildCrate(value));
     this.layout();
+  }
+
+  destroy(): void {
+    this.scene.events?.off?.(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown);
+    this.cancelPending();
+    this.crates.forEach((crate) => {
+      this.scene.tweens.killTweensOf(crate.container);
+      this.scene.tweens.killTweensOf(crate.sprout);
+      crate.container.destroy();
+    });
+    this.crates = [];
   }
 
   values(): number[] {
@@ -117,54 +150,125 @@ export class CrateLane {
   }
 
   /**
-   * Animate the adjacent trade at gapIndex: both crates lift with squash,
-   * swing past each other, land with a thud. Resolves when settled.
-   * The CALLER updates logical values via swapAdjacent; this keeps the
-   * display bookkeeping in sync.
+   * Animate the adjacent trade at gapIndex.
+   * X and Y move concurrently over a readable arc (~430ms total) with slight landing impact.
+   * Under reduced motion, performs a short direct slide with no arc or squash.
+   * Resolves when settled; preserves object identities, coordinates, and board state.
+   * Returns Promise<boolean> indicating whether the trade completed (true) or was cancelled/skipped (false).
    */
-  animateTrade(gapIndex: number): Promise<void> {
+  animateTrade(
+    gapIndex: number,
+    reduceMotionOverride?: boolean,
+  ): Promise<boolean> {
     const left = this.crates[gapIndex];
     const right = this.crates[gapIndex + 1];
-    if (!left || !right || this.animating) return Promise.resolve();
+    if (!left || !right || this.animating) return Promise.resolve(false);
     this.animating = true;
+    const opGen = ++this.generation;
     audioManager.playSFX("crate_lift");
     const leftX = left.container.x;
     const rightX = right.container.x;
+    const isReduced = prefersReducedMotion(
+      this.reduceMotion === true || reduceMotionOverride === true,
+    );
 
-    const lift = (
-      crate: Crate,
-      targetX: number,
-      arcDir: -1 | 1,
-    ): Promise<void> =>
-      new Promise((resolve) => {
-        this.scene.tweens.chain({
-          targets: crate.container,
-          tweens: [
-            {
-              y: this.laneY - 28 + arcDir * 6,
-              scaleY: 0.92,
-              duration: 130,
-              ease: "Quad.easeOut",
+    return new Promise<boolean>((resolve) => {
+      const settle = (completed: boolean) => {
+        if (!this.pendingResolvers.has(settle)) return;
+        this.pendingResolvers.delete(settle);
+        resolve(completed);
+      };
+      this.pendingResolvers.add(settle);
+
+      const moveCrate = (
+        crate: Crate,
+        targetX: number,
+        arcDir: -1 | 1,
+      ): Promise<void> =>
+        new Promise((res) => {
+          if (isReduced) {
+            this.scene.tweens.add({
+              targets: crate.container,
+              x: targetX,
+              duration: 140,
+              ease: "Sine.easeInOut",
+              onComplete: () => {
+                if (this.generation === opGen) {
+                  crate.container.setPosition(targetX, this.laneY);
+                  crate.container.setScale(1, 1);
+                  crate.container.setDepth(20);
+                }
+                res();
+              },
+            });
+            return;
+          }
+
+          // Standard motion: concurrent X slide and Y arc over 380ms, followed by 50ms landing squash (430ms total)
+          crate.container.setDepth(arcDir === -1 ? 22 : 21);
+          const arcApex = 28 - arcDir * 6;
+
+          this.scene.tweens.add({
+            targets: crate.container,
+            x: targetX,
+            duration: 380,
+            ease: "Sine.easeInOut",
+          });
+
+          this.scene.tweens.add({
+            targets: crate.container,
+            y: this.laneY - arcApex,
+            duration: 190,
+            yoyo: true,
+            ease: "Quad.easeOut",
+            onComplete: () => {
+              if (this.generation !== opGen) {
+                res();
+                return;
+              }
+              crate.container.y = this.laneY;
+              // Slight landing impact squash & recover
+              this.scene.tweens.add({
+                targets: crate.container,
+                scaleY: 0.93,
+                scaleX: 1.05,
+                duration: 25,
+                yoyo: true,
+                ease: "Quad.easeOut",
+                onComplete: () => {
+                  if (this.generation === opGen) {
+                    crate.container.setPosition(targetX, this.laneY);
+                    crate.container.setScale(1, 1);
+                    crate.container.setDepth(20);
+                  }
+                  res();
+                },
+              });
             },
-            { x: targetX, duration: 200, ease: "Sine.easeInOut" },
-            { y: this.laneY, scaleY: 1, duration: 110, ease: "Quad.easeIn" },
-          ],
-          onComplete: () => resolve(),
+          });
         });
-      });
 
-    return Promise.all([
-      lift(left, rightX, -1),
-      lift(right, leftX, 1),
-    ]).then(() => {
-      const tmp = this.crates[gapIndex];
-      this.crates[gapIndex] = this.crates[gapIndex + 1];
-      this.crates[gapIndex + 1] = tmp;
-      audioManager.playSFX("crate_thud");
-      // Procedural thud fallback so the trade lands audibly pre-asset:
-      // heavier values land lower.
-      audioManager.playTone(140 - this.crates[gapIndex].value * 6, 70, "square");
-      this.animating = false;
+      Promise.all([
+        moveCrate(left, rightX, -1),
+        moveCrate(right, leftX, 1),
+      ]).then(() => {
+        if (this.generation !== opGen) {
+          settle(false);
+          return;
+        }
+
+        if (this.crates[gapIndex] === left && this.crates[gapIndex + 1] === right) {
+          this.crates[gapIndex] = right;
+          this.crates[gapIndex + 1] = left;
+        }
+
+        audioManager.playSFX("crate_thud");
+        // Procedural thud fallback so the trade lands audibly pre-asset:
+        // heavier values land lower.
+        audioManager.playTone(140 - right.value * 6, 70, "square");
+        this.animating = false;
+        settle(true);
+      });
     });
   }
 

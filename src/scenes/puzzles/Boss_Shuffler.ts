@@ -111,6 +111,10 @@ export class Boss_Shuffler extends BasePuzzleScene {
     this.maxHints = 2;
   }
 
+  protected override shouldRenderTitlePanel(): boolean {
+    return false;
+  }
+
   preload(): void {
     super.preload();
     for (const asset of THRESHING_FLOOR_IMAGE_ASSETS) {
@@ -386,7 +390,8 @@ export class Boss_Shuffler extends BasePuzzleScene {
       this.fx.spill(center.x, center.y);
       this.emitPuzzleActionPulse(center.x, center.y, "neutral");
     }
-    void this.lane.animateTrade(gap).then(() => {
+    void this.lane.animateTrade(gap).then((completed) => {
+      if (!completed) return;
       if (isSortedAscending(this.bubbleValues)) void this.finishBubblePhase();
     });
   }

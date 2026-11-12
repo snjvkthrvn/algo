@@ -316,7 +316,8 @@ export class P2_4_CurrentRider extends BasePuzzleScene {
 
     void this.run
       .claim(this.leftTie, this.rightEdge, this.postXPx, success)
-      .then(() => {
+      .then((completed) => {
+        if (!completed) return;
         if (!success) {
           a11yManager.announce(
             snag
