@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { BasePuzzleScene } from './BasePuzzleScene';
-import { COLORS, FONTS, SCENE_KEYS } from '../../config/constants';
+import { COLORS, COLOR_HEX, FONTS, SCENE_KEYS } from '../../config/constants';
 import { VISUAL_REVAMP_KEYS } from '../../config/assets';
 import { JuiceSystem } from '../../systems/JuiceSystem';
 import { audioManager } from '../../core/AudioManager';
@@ -240,9 +240,12 @@ export class P7_2_ShortestPath extends BasePuzzleScene {
       this.gfx.strokePath();
 
       if (e.weightText) e.weightText.destroy();
-      const mx = Math.round((na.x + nb.x) / 2);
-      const my = Math.round((na.y + nb.y) / 2);
-      e.weightText = this.add.text(mx, my - 12, String(e.weight), {
+      // The two diagonals cross at the same midpoint. Keep each weight on
+      // its own edge, before the crossing, with grid-snapped label anchors.
+      const t = (e.a === 1 && e.b === 4) || (e.a === 2 && e.b === 3) ? 0.32 : 0.5;
+      const mx = Math.round((na.x + (nb.x - na.x) * t) / 8) * 8;
+      const my = Math.round((na.y + (nb.y - na.y) * t) / 8) * 8;
+      e.weightText = this.add.text(mx, my - 16, String(e.weight), {
         fontSize: '12px', fontFamily: FONTS.RETRO,
         color: inPath ? '#06b6d4' : '#88c070',
       }).setOrigin(0.5).setDepth(4);
@@ -383,6 +386,7 @@ export class P7_3_CycleCourt extends BasePuzzleScene {
   private edges: CycleEdge[] = [];
   private gfx!: Phaser.GameObjects.Graphics;
   private round = 0;
+  private roundLabel!: Phaser.GameObjects.Text;
 
   // 3 rounds: each has a graph and a back-edge answer
   private readonly ROUNDS = [
@@ -421,6 +425,10 @@ export class P7_3_CycleCourt extends BasePuzzleScene {
 
   create(): void {
     super.create();
+    this.round = 0;
+    this.roundLabel = this.add.text(this.cameras.main.width / 2, 152, '', {
+      fontSize: '12px', fontFamily: FONTS.MONO, color: COLOR_HEX.TEXT_LIGHT,
+    }).setOrigin(0.5).setDepth(20);
     this.gfx = this.add.graphics().setDepth(1);
     this.loadRound();
   }
@@ -440,7 +448,7 @@ export class P7_3_CycleCourt extends BasePuzzleScene {
     const cy = height / 2 + 24;
     const r = 110;
 
-    this.showMessage(`Round ${this.round + 1}: ${roundData.desc}`, COLORS.TEXT_LIGHT);
+    this.roundLabel.setText(`Round ${this.round + 1}: ${roundData.desc}`);
 
     for (let i = 0; i < n; i++) {
       const angle = (2 * Math.PI / n) * i - Math.PI / 2;
@@ -728,8 +736,8 @@ export class Boss_Echo extends BasePuzzleScene {
     const { width, height } = this.cameras.main;
     this.gfx = this.add.graphics().setDepth(1);
 
-    this.phaseLabel = this.add.text(width / 2, height - 40, 'Phase 1/3: Graph Coloring', {
-      fontSize: '12px', fontFamily: FONTS.RETRO, color: '#fbbf24',
+    this.phaseLabel = this.add.text(width / 2, 152, 'Phase 1/3: Graph Coloring', {
+      fontSize: '12px', fontFamily: FONTS.RETRO, color: COLOR_HEX.TEXT_LIGHT,
     }).setOrigin(0.5).setDepth(5);
 
     this.pathCostText = this.add.text(width / 2, height - 56, '', {

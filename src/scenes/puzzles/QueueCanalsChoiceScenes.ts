@@ -6,7 +6,7 @@
 
 import Phaser from 'phaser';
 import { BasePuzzleScene } from './BasePuzzleScene';
-import { COLORS, FONTS, SCENE_KEYS } from '../../config/constants';
+import { COLORS, COLOR_HEX, FONTS, SCENE_KEYS } from '../../config/constants';
 import { VISUAL_REVAMP_KEYS } from '../../config/assets';
 import { JuiceSystem } from '../../systems/JuiceSystem';
 import { audioManager } from '../../core/AudioManager';
@@ -25,7 +25,7 @@ function boatColor(index: number): number {
 // ============================================================================
 
 export class P5_1_FerryQueue extends BasePuzzleScene {
-  private queue: { color: number; id: number; rect: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text }[] = [];
+  private queue: { color: number; id: number; rect: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text; arriving: boolean }[] = [];
   private nextId = 0;
   private served = 0;
   private mistakes = 0;
@@ -47,7 +47,11 @@ export class P5_1_FerryQueue extends BasePuzzleScene {
 
   create(): void {
     super.create();
-    const { width } = this.cameras.main;
+    this.queue = [];
+    this.nextId = 0;
+    this.served = 0;
+    this.mistakes = 0;
+    const { width, height } = this.cameras.main;
 
     this.add.text(width / 2, 164, '← DOCK (serve here)', {
       fontSize: '10px', fontFamily: FONTS.MONO, color: '#88c070',
@@ -63,8 +67,8 @@ export class P5_1_FerryQueue extends BasePuzzleScene {
       padding: { x: 10, y: 5 },
     }).setOrigin(0.5).setDepth(20);
 
-    this.scoreText = this.add.text(width / 2, 380, `Served: 0 / ${this.totalToServe}`, {
-      fontSize: '13px', fontFamily: FONTS.RETRO, color: '#fbbf24',
+    this.scoreText = this.add.text(width / 2, height - 88, `Served: 0 / ${this.totalToServe}`, {
+      fontSize: '13px', fontFamily: FONTS.RETRO, color: COLOR_HEX.TEXT_LIGHT,
     }).setOrigin(0.5).setDepth(20);
 
     // Prime the queue with 3 boats
@@ -72,10 +76,11 @@ export class P5_1_FerryQueue extends BasePuzzleScene {
 
     // Spawn a new boat every 4 seconds
     this.spawnTimer = this.time.addEvent({ delay: 4000, repeat: -1, callback: this.spawnBoat, callbackScope: this });
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.spawnTimer.destroy());
   }
 
   private spawnBoat(): void {
-    if (this.queue.length >= this.maxVisible) return;
+    if (this.queue.length >= this.maxVisible || this.served >= this.totalToServe) return;
     const id = this.nextId++;
     const color = boatColor(id);
     const { width, height } = this.cameras.main;
@@ -83,19 +88,22 @@ export class P5_1_FerryQueue extends BasePuzzleScene {
     const slotX = this.slotX(this.queue.length);
     const y = height / 2 + 8;
 
-    const rect = this.add.rectangle(width - 64, y, 72, 56, color, 0.92)
+    const arrivalX = width + 80 + this.queue.length * 88;
+    const rect = this.add.rectangle(arrivalX, y, 72, 56, color, 0.92)
       .setStrokeStyle(3, 0xe0f8d0, 0.9)
       .setInteractive({ useHandCursor: true });
-    const label = this.add.text(width - 64, y, `#${id + 1}`, {
+    const label = this.add.text(arrivalX, y, `#${id + 1}`, {
       fontSize: '16px', fontFamily: FONTS.RETRO, color: '#081820',
     }).setOrigin(0.5);
 
-    const entry = { color, id, rect, label };
+    const entry = { color, id, rect, label, arriving: true };
     this.queue.push(entry);
     rect.on('pointerdown', () => this.tryServe(entry));
 
     // Slide in from right
-    this.tweens.add({ targets: [rect, label], x: slotX, duration: 300, ease: 'Power2.easeOut' });
+    this.tweens.add({ targets: [rect, label], x: slotX, duration: 560, ease: 'Sine.easeOut',
+      onComplete: () => { entry.arriving = false; },
+    });
   }
 
   private slotX(index: number): number {
@@ -105,6 +113,7 @@ export class P5_1_FerryQueue extends BasePuzzleScene {
   }
 
   private tryServe(entry: typeof this.queue[0]): void {
+    if (entry.arriving || !this.queue.includes(entry) || this.served >= this.totalToServe) return;
     if (this.queue[0] !== entry) {
       this.mistakes++;
       this.attempts++;
@@ -117,6 +126,8 @@ export class P5_1_FerryQueue extends BasePuzzleScene {
     // Correct: dequeue from front
     audioManager.playCorrectTone();
     JuiceSystem.correctBurst(this, entry.rect.x, entry.rect.y);
+    entry.rect.disableInteractive();
+    this.tweens.killTweensOf([entry.rect, entry.label]);
     this.tweens.add({
       targets: [entry.rect, entry.label],
       x: -80, alpha: 0, duration: 280, ease: 'Power2.easeIn',
@@ -129,7 +140,11 @@ export class P5_1_FerryQueue extends BasePuzzleScene {
     // Slide remaining boats left
     this.queue.forEach((b, i) => {
       const tx = this.slotX(i);
-      this.tweens.add({ targets: [b.rect, b.label], x: tx, duration: 240, ease: 'Power1' });
+      this.tweens.killTweensOf([b.rect, b.label]);
+      b.arriving = true;
+      this.tweens.add({ targets: [b.rect, b.label], x: tx, duration: 240, ease: 'Power1',
+        onComplete: () => { b.arriving = false; },
+      });
     });
 
     if (this.served >= this.totalToServe) {
