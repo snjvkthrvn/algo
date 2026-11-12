@@ -86,6 +86,9 @@ export function createChoiceButton(
   const setHovered = (hovered: boolean) => {
     if (disabled || resolved) return;
     scene.tweens.killTweensOf(container);
+    // Cursor auto-focus can arrive before the delayed reveal starts. Once
+    // focus cancels that tween, finish its visibility work immediately.
+    container.setAlpha(1);
     bg.setStrokeStyle(3, hovered ? COLORS.CYAN_GLOW : config.strokeColor);
     sideRule.setFillStyle(hovered ? COLORS.CYAN_GLOW : config.strokeColor);
     topRule.setFillStyle(hovered ? COLORS.CYAN_GLOW : config.strokeColor);
