@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { COLOR_HEX } from "./constants";
 import { BootScene } from "../scenes/BootScene";
 import { MenuScene } from "../scenes/MenuScene";
 import { DebugSelectScene } from "../scenes/DebugSelectScene";
@@ -87,7 +88,7 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
   parent: "game-container",
   width: BASE_WIDTH,
   height: BASE_HEIGHT,
-  backgroundColor: "#0a0a1a",
+  backgroundColor: COLOR_HEX.TEXT_DARK,
 
   dom: {
     createContainer: true,
