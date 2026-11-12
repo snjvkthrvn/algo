@@ -1,0 +1,397 @@
+[
+  {
+    "mode": "normal",
+    "name": "P2_1_MirrorWalk",
+    "passed": true,
+    "facts": {
+      "x": 112.26621303680129,
+      "y": 512
+    }
+  },
+  {
+    "mode": "normal",
+    "name": "P2_2_PointerBridge",
+    "passed": true,
+    "facts": {
+      "x": 111.62127674443688,
+      "y": 512
+    }
+  },
+  {
+    "mode": "normal",
+    "name": "Boss_Shuffler",
+    "passed": true,
+    "facts": {
+      "titleSuppressed": true
+    }
+  },
+  {
+    "mode": "normal",
+    "name": "Boss_MirrorSerpent",
+    "passed": true,
+    "facts": {
+      "titleSuppressed": true
+    }
+  },
+  {
+    "mode": "normal",
+    "name": "ArrayPlainsScene-HUD",
+    "passed": true,
+    "facts": {
+      "gap": 12,
+      "regionY": 16,
+      "encountersY": 56
+    }
+  },
+  {
+    "mode": "normal",
+    "name": "TwinRiversScene-HUD",
+    "passed": true,
+    "facts": {
+      "gap": 12,
+      "regionY": 16,
+      "encountersY": 56
+    }
+  },
+  {
+    "mode": "normal",
+    "name": "crate-swap",
+    "passed": true,
+    "facts": {
+      "arc": true,
+      "moved": true,
+      "targetX": 600,
+      "finalX": 600,
+      "finalY": 376,
+      "initialY": 376,
+      "scaleX": 1,
+      "scaleY": 1,
+      "animating": false,
+      "cancelled": {
+        "completed": false,
+        "values": [
+          7,
+          4,
+          2
+        ],
+        "busy": false
+      }
+    }
+  },
+  {
+    "mode": "normal",
+    "name": "float-buoyancy",
+    "passed": true,
+    "facts": {
+      "logicalStable": true,
+      "visualMoves": true,
+      "cancelled": {
+        "completed": false,
+        "count": 2,
+        "busy": false
+      }
+    }
+  },
+  {
+    "mode": "normal",
+    "name": "BFS-repeat-and-restart",
+    "passed": true,
+    "facts": {
+      "count": 2,
+      "resetCount": 1
+    }
+  },
+  {
+    "mode": "normal",
+    "name": "BST-restart",
+    "passed": true,
+    "facts": {
+      "circles": 7,
+      "labels": 7,
+      "targetIdx": 0,
+      "scrollX": 0,
+      "scrollY": 0
+    }
+  },
+  {
+    "mode": "normal",
+    "name": "P1_4-ground",
+    "passed": true
+  },
+  {
+    "mode": "normal",
+    "name": "Codex-latest-selection",
+    "passed": true,
+    "facts": {
+      "index": 3,
+      "alpha": 1,
+      "title": "Sorting - Bubble Sort"
+    }
+  },
+  {
+    "mode": "normal",
+    "name": "ending-revisit",
+    "passed": true,
+    "facts": {
+      "returnedTwice": true
+    }
+  },
+  {
+    "mode": "normal",
+    "name": "browser-errors",
+    "passed": true,
+    "errors": []
+  },
+  {
+    "mode": "game-reduced",
+    "name": "P2_1_MirrorWalk",
+    "passed": true,
+    "facts": {
+      "x": 111.25531304154117,
+      "y": 512
+    }
+  },
+  {
+    "mode": "game-reduced",
+    "name": "P2_2_PointerBridge",
+    "passed": true,
+    "facts": {
+      "x": 110.00707736249456,
+      "y": 512
+    }
+  },
+  {
+    "mode": "game-reduced",
+    "name": "Boss_Shuffler",
+    "passed": true,
+    "facts": {
+      "titleSuppressed": true
+    }
+  },
+  {
+    "mode": "game-reduced",
+    "name": "Boss_MirrorSerpent",
+    "passed": true,
+    "facts": {
+      "titleSuppressed": true
+    }
+  },
+  {
+    "mode": "game-reduced",
+    "name": "ArrayPlainsScene-HUD",
+    "passed": true,
+    "facts": {
+      "gap": 12,
+      "regionY": 16,
+      "encountersY": 56
+    }
+  },
+  {
+    "mode": "game-reduced",
+    "name": "TwinRiversScene-HUD",
+    "passed": true,
+    "facts": {
+      "gap": 12,
+      "regionY": 16,
+      "encountersY": 56
+    }
+  },
+  {
+    "mode": "game-reduced",
+    "name": "crate-swap",
+    "passed": true,
+    "facts": {
+      "arc": false,
+      "moved": true,
+      "targetX": 600,
+      "finalX": 600,
+      "finalY": 376,
+      "initialY": 376,
+      "scaleX": 1,
+      "scaleY": 1,
+      "animating": false,
+      "cancelled": {
+        "completed": false,
+        "values": [
+          7,
+          4,
+          2
+        ],
+        "busy": false
+      }
+    }
+  },
+  {
+    "mode": "game-reduced",
+    "name": "float-buoyancy",
+    "passed": true,
+    "facts": {
+      "logicalStable": true,
+      "visualMoves": false,
+      "cancelled": {
+        "completed": false,
+        "count": 2,
+        "busy": false
+      }
+    }
+  },
+  {
+    "mode": "game-reduced",
+    "name": "BFS-repeat-and-restart",
+    "passed": true,
+    "facts": {
+      "count": 2,
+      "resetCount": 1
+    }
+  },
+  {
+    "mode": "game-reduced",
+    "name": "Codex-latest-selection",
+    "passed": true,
+    "facts": {
+      "index": 3,
+      "alpha": 1,
+      "title": "Sorting - Bubble Sort"
+    }
+  },
+  {
+    "mode": "game-reduced",
+    "name": "ending-revisit",
+    "passed": true,
+    "facts": {
+      "returnedTwice": true
+    }
+  },
+  {
+    "mode": "game-reduced",
+    "name": "browser-errors",
+    "passed": true,
+    "errors": []
+  },
+  {
+    "mode": "os-reduced",
+    "name": "P2_1_MirrorWalk",
+    "passed": true,
+    "facts": {
+      "x": 112.1845453469435,
+      "y": 512
+    }
+  },
+  {
+    "mode": "os-reduced",
+    "name": "P2_2_PointerBridge",
+    "passed": true,
+    "facts": {
+      "x": 113.41445300726538,
+      "y": 512
+    }
+  },
+  {
+    "mode": "os-reduced",
+    "name": "Boss_Shuffler",
+    "passed": true,
+    "facts": {
+      "titleSuppressed": true
+    }
+  },
+  {
+    "mode": "os-reduced",
+    "name": "Boss_MirrorSerpent",
+    "passed": true,
+    "facts": {
+      "titleSuppressed": true
+    }
+  },
+  {
+    "mode": "os-reduced",
+    "name": "ArrayPlainsScene-HUD",
+    "passed": true,
+    "facts": {
+      "gap": 12,
+      "regionY": 16,
+      "encountersY": 56
+    }
+  },
+  {
+    "mode": "os-reduced",
+    "name": "TwinRiversScene-HUD",
+    "passed": true,
+    "facts": {
+      "gap": 12,
+      "regionY": 16,
+      "encountersY": 56
+    }
+  },
+  {
+    "mode": "os-reduced",
+    "name": "crate-swap",
+    "passed": true,
+    "facts": {
+      "arc": false,
+      "moved": true,
+      "targetX": 600,
+      "finalX": 600,
+      "finalY": 376,
+      "initialY": 376,
+      "scaleX": 1,
+      "scaleY": 1,
+      "animating": false,
+      "cancelled": {
+        "completed": false,
+        "values": [
+          7,
+          4,
+          2
+        ],
+        "busy": false
+      }
+    }
+  },
+  {
+    "mode": "os-reduced",
+    "name": "float-buoyancy",
+    "passed": true,
+    "facts": {
+      "logicalStable": true,
+      "visualMoves": false,
+      "cancelled": {
+        "completed": false,
+        "count": 2,
+        "busy": false
+      }
+    }
+  },
+  {
+    "mode": "os-reduced",
+    "name": "BFS-repeat-and-restart",
+    "passed": true,
+    "facts": {
+      "count": 2,
+      "resetCount": 1
+    }
+  },
+  {
+    "mode": "os-reduced",
+    "name": "Codex-latest-selection",
+    "passed": true,
+    "facts": {
+      "index": 3,
+      "alpha": 1,
+      "title": "Sorting - Bubble Sort"
+    }
+  },
+  {
+    "mode": "os-reduced",
+    "name": "ending-revisit",
+    "passed": true,
+    "facts": {
+      "returnedTwice": true
+    }
+  },
+  {
+    "mode": "os-reduced",
+    "name": "browser-errors",
+    "passed": true,
+    "errors": []
+  }
+]
