@@ -6,6 +6,7 @@
 import Phaser from "phaser";
 import {
   COLORS,
+  COLOR_HEX,
   FONTS,
   REGIONS,
   SCENE_KEYS,
@@ -82,6 +83,7 @@ import type { NPCConfig } from "../../entities/NPC";
 import { a11yManager } from "../../core/A11yManager";
 import { placeRegionProps } from "../../ui/RegionProps";
 import { OverworldAmbience } from "../../ui/OverworldAmbience";
+import { GamepadActionBridge } from "../../input/GamepadActionBridge";
 
 export class PrologueScene extends Phaser.Scene {
   private player!: Player;
@@ -150,6 +152,7 @@ export class PrologueScene extends Phaser.Scene {
 
   create(): void {
     this.hasShutdown = false;
+    this.storyBeatActive = false;
     this.inputCooldownUntil = 0;
     this.cinematicCleanup = [];
     this.npcs = [];
@@ -1199,6 +1202,44 @@ export class PrologueScene extends Phaser.Scene {
       .container(0, 0)
       .setDepth(9500)
       .setScrollFactor(0);
+    let finished = false;
+    const pending: Phaser.Time.TimerEvent[] = [];
+    const later = (delay: number, callback: () => void): void => {
+      pending.push(this.time.delayedCall(delay, () => {
+        if (!finished) callback();
+      }));
+    };
+    const skipPrompt = this.add.text(width / 2, height - 48,
+      "SPACE / gamepad A / click · Begin walking", {
+        fontFamily: FONTS.MONO,
+        fontSize: "16px",
+        color: COLOR_HEX.TEXT_LIGHT,
+        backgroundColor: COLOR_HEX.TEXT_DARK,
+        padding: { x: 16, y: 8 },
+      }).setOrigin(0.5).setScrollFactor(0).setInteractive({ useHandCursor: true });
+    container.add(skipPrompt);
+    a11yManager.announce("The opening is playing. Press Space, gamepad A, or click Begin walking to dismiss it.");
+    const finishOpening = (): void => {
+      if (finished || this.hasShutdown) return;
+      cleanup.run();
+      gameState.setFlag("opening_scene_done", true);
+      this.inputCooldownUntil = this.time.now + 160;
+      this.syncPrologueObjectiveHint();
+      this.endStoryBeat("opening_scene");
+      onComplete();
+    };
+    const gamepad = new GamepadActionBridge(this, { action: finishOpening });
+    this.input.keyboard?.on("keydown-SPACE", finishOpening);
+    skipPrompt.on("pointerdown", finishOpening);
+    const cleanup = this.trackCinematicCleanup(() => {
+      finished = true;
+      pending.forEach((timer) => timer.remove());
+      moteTimer.remove();
+      gamepad.destroy();
+      this.input.keyboard?.off("keydown-SPACE", finishOpening);
+      this.tweens.killTweensOf([container, ...container.list]);
+      container.destroy();
+    });
 
     // --- Beat 0: full-screen blackout — dissolves as the world renders in ---
     const blackout = this.add
@@ -1206,6 +1247,7 @@ export class PrologueScene extends Phaser.Scene {
       .setOrigin(0)
       .setScrollFactor(0);
     container.add(blackout);
+    container.bringToTop(skipPrompt);
 
     // Cyan motes drifting upward like inverse snow — the void "still being
     // painted". A gentle recurring spawner; tracked so cleanup can stop it.
@@ -1230,7 +1272,6 @@ export class PrologueScene extends Phaser.Scene {
         });
       },
     });
-    this.trackCinematicCleanup(() => moteTimer.remove());
 
     // --- Beat 1 helper: calm OS-restore line that breathes in ---
     const makeOSLine = (text: string, color: string, y: number, size = 22) => {
@@ -1285,12 +1326,12 @@ export class PrologueScene extends Phaser.Scene {
     );
 
     // --- Beat 1: the three lines breathe in, one at a time ---
-    this.time.delayedCall(700, () => breatheIn(osLine1, 523));
-    this.time.delayedCall(1900, () => breatheIn(osLine2, 587));
-    this.time.delayedCall(3100, () => breatheIn(osLine3, 698));
+    later(700, () => breatheIn(osLine1, 523));
+    later(1900, () => breatheIn(osLine2, 587));
+    later(3100, () => breatheIn(osLine3, 698));
 
     // Hold, then let the lines fade as the world begins to render in.
-    this.time.delayedCall(4400, () => {
+    later(4400, () => {
       this.tweens.add({
         targets: [osLine1, osLine2, osLine3],
         alpha: 0,
@@ -1300,7 +1341,7 @@ export class PrologueScene extends Phaser.Scene {
     });
 
     // --- Beat 2: the world renders in + Bit blinks awake ---
-    this.time.delayedCall(5000, () => {
+    later(5000, () => {
       // Blackout dissolves to a faint haze so the chamber shows through —
       // "a painting still being painted".
       this.tweens.add({
@@ -1311,7 +1352,7 @@ export class PrologueScene extends Phaser.Scene {
       });
     });
 
-    this.time.delayedCall(5800, () => {
+    later(5800, () => {
       // Soft cyan bloom near screen-centre (where the camera frames the
       // player) — Bit blinking awake. Warm chime + a few gentle sparkles.
       audioManager.playTone(880, 260, "sine");
@@ -1350,13 +1391,13 @@ export class PrologueScene extends Phaser.Scene {
         .setAlpha(0);
       container.add(wakeLine);
       this.tweens.add({ targets: wakeLine, alpha: 1, duration: 520 });
-      this.time.delayedCall(2000, () => {
+      later(2000, () => {
         this.tweens.add({ targets: wakeLine, alpha: 0, duration: 520 });
       });
     });
 
     // --- Beat 3: clear the haze, soft tutorial whisper, handoff ---
-    this.time.delayedCall(8200, () => {
+    later(8200, () => {
       this.tweens.add({
         targets: blackout,
         alpha: 0,
@@ -1366,7 +1407,7 @@ export class PrologueScene extends Phaser.Scene {
       moteTimer.remove();
     });
 
-    this.time.delayedCall(8800, () => {
+    later(8800, () => {
       const tutorial = this.add
         .text(width / 2, height - 70, "[WASD] move   ·   [SPACE] interact", {
           fontFamily: FONTS.MONO,
@@ -1380,25 +1421,13 @@ export class PrologueScene extends Phaser.Scene {
         .setAlpha(0);
       container.add(tutorial);
       this.tweens.add({ targets: tutorial, alpha: 1, duration: 400 });
-      this.time.delayedCall(2600, () => {
+      later(2600, () => {
         this.tweens.add({ targets: tutorial, alpha: 0, duration: 500 });
       });
     });
 
     // --- Cleanup + handoff to game control ---
-    this.time.delayedCall(11200, () => {
-      this.tweens.add({
-        targets: container,
-        alpha: 0,
-        duration: 400,
-        ease: "Cubic.easeOut",
-        onComplete: () => container.destroy(),
-      });
-      gameState.setFlag("opening_scene_done", true);
-      this.syncPrologueObjectiveHint();
-      this.endStoryBeat("opening_scene");
-      onComplete();
-    });
+    later(11200, finishOpening);
   }
 
   /**

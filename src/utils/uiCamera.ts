@@ -36,6 +36,13 @@ export function setupUICamera(scene: Phaser.Scene): Phaser.Cameras.Scene2D.Camer
   };
 
   const split = (obj: Phaser.GameObjects.GameObject) => {
+    // A container chooses the camera for its whole subtree. Classifying its
+    // children again can hide screen-space dialogue (and its dismiss prompt)
+    // from both cameras because children usually keep the default depth.
+    if (obj.parentContainer) {
+      obj.cameraFilter = 0;
+      return;
+    }
     if (isUI(obj)) {
       main.ignore(obj);
     } else {
