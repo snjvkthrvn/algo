@@ -38,13 +38,10 @@ export interface PrologueRouteLandmark {
 
 // Player-relevant anchors come from PROLOGUE_ANCHORS so the walkable mask,
 // NPC placement, and proximity script triggers share one definition.
-// courtyardOrigin is a pure landmark-art position — it sits east of the
-// boss gate so the courtyard frames the gate without overlapping it.
 const spawnOrigin = PROLOGUE_ANCHORS.spawn.position;
 const hubOrigin = PROLOGUE_ANCHORS.centralHub.position;
 const northOrigin = PROLOGUE_ANCHORS.runeKeeper.position;
 const southOrigin = PROLOGUE_ANCHORS.consoleKeeper.position;
-const courtyardOrigin = { x: 1900, y: 395 };
 
 export const PROLOGUE_ROUTE_LANDMARKS: PrologueRouteLandmark[] = [
   {
@@ -87,16 +84,9 @@ export const PROLOGUE_ROUTE_LANDMARKS: PrologueRouteLandmark[] = [
     displayHeight: 190,
     depth: 2,
   },
-  {
-    id: 'gate_landmark',
-    label: 'Gate Landmark',
-    imageKey: PROLOGUE_REWORK_KEYS.GATE_COURTYARD,
-    x: courtyardOrigin.x,
-    y: courtyardOrigin.y,
-    displayWidth: 420,
-    displayHeight: 328,
-    depth: 2,
-  },
+  // No gate courtyard plate: its baked flagstone floor and painted door
+  // fought the tile floor and the two live gate sprites (triple doorway).
+  // The tile floor plus the pixel gate/portal sprites carry the courtyard.
 ];
 
 export const isPointOnPrologueRoute = (

@@ -35,6 +35,7 @@ export function createPrologueShell(
 ): ChamberShell {
   return new ChamberShell(scene, fieldPar, {
     doorTexture: PROLOGUE_CHAMBER_KEYS.GATE_DOOR,
+    doorOpenTexture: PROLOGUE_CHAMBER_KEYS.GATE_DOOR_OPEN,
     plaqueTexture: PROLOGUE_CHAMBER_KEYS.PAR_PLAQUE,
     plaqueTextColor: "#9fb8d8",
   });

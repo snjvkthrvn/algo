@@ -45,13 +45,12 @@ describe('PROLOGUE_CONFIG', () => {
 });
 
 describe('PROLOGUE_ROUTE_LANDMARKS', () => {
-  it('contains only the five hero landmarks in route order', () => {
+  it('contains only the four hero landmarks in route order', () => {
     expect(PROLOGUE_ROUTE_LANDMARKS.map((landmark) => landmark.id)).toEqual([
       'spawn_shrine',
       'central_hub_shrine',
       'rune_landmark',
       'console_landmark',
-      'gate_landmark',
     ]);
   });
 
@@ -65,7 +64,6 @@ describe('PROLOGUE_ROUTE_LANDMARKS', () => {
       central_hub_shrine: PROLOGUE_REWORK_KEYS.CENTRAL_HUB_SHRINE,
       rune_landmark: PROLOGUE_REWORK_KEYS.RUNE_BRANCH,
       console_landmark: PROLOGUE_REWORK_KEYS.CONSOLE_BRANCH,
-      gate_landmark: PROLOGUE_REWORK_KEYS.GATE_COURTYARD,
     });
   });
 

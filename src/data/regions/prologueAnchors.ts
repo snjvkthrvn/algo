@@ -23,47 +23,49 @@ export interface PrologueAnchor {
 
 const tiles = (n: number): number => n * PROLOGUE_TILE_SIZE;
 
+// All positions are snapped to 32px tile centres (col*32+16, row*32+16) so
+// sprites, landmark plates, and the blitter floor share one grid.
 export const PROLOGUE_ANCHORS = {
   spawn: {
     id: 'spawn',
-    position: { x: 320, y: 400 },
+    position: { x: 336, y: 400 },
   },
   centralHub: {
     id: 'central_hub',
-    position: { x: 900, y: 395 },
+    position: { x: 912, y: 400 },
   },
   professorNode: {
     id: 'professor_node',
-    position: { x: 900, y: 395 },
+    position: { x: 912, y: 400 },
     objectiveLabel: 'Speak with Professor Node',
     proximityRadiusTiles: 3,
   },
   runeKeeper: {
     id: 'rune_keeper',
-    position: { x: 900, y: 165 },
+    position: { x: 912, y: 176 },
     objectiveLabel: 'Find the Rune Keeper',
   },
   consoleKeeper: {
     id: 'console_keeper',
-    position: { x: 900, y: 625 },
+    position: { x: 912, y: 624 },
     objectiveLabel: 'Find the Console Keeper',
   },
   p0_1Trigger: {
     id: 'p0_1',
-    position: { x: 900, y: 135 },
+    position: { x: 912, y: 144 },
   },
   p0_2Trigger: {
     id: 'p0_2',
-    position: { x: 900, y: 650 },
+    position: { x: 912, y: 656 },
   },
   bossGate: {
     id: 'boss_gate',
-    position: { x: 1830, y: 395 },
+    position: { x: 1840, y: 400 },
     objectiveLabel: 'Approach the Sentinel Gate',
   },
   arrayGateway: {
     id: 'array_plains_gateway',
-    position: { x: 2000, y: 395 },
+    position: { x: 2000, y: 400 },
     objectiveLabel: 'Step through the Gateway',
   },
   // Watcher stands inside the gate_courtyard (cols 53-67, rows 9-15), off
@@ -73,7 +75,7 @@ export const PROLOGUE_ANCHORS = {
   // tilemap route — the prologueAnchors.test.ts invariant enforces this.
   watcherCliff: {
     id: 'watcher_cliff',
-    position: { x: 1808, y: 320 },
+    position: { x: 2096, y: 336 },
     objectiveLabel: 'Approach the Watcher',
     proximityRadiusTiles: 4,
   },

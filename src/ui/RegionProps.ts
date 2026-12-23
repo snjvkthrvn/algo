@@ -75,34 +75,34 @@ const PLACEMENTS: Record<RegionId, PropPlacement[]> = {
   // Runes glow at landmark positions. The chamber is dark + sparse, so
   // these are the small ambient sparks that keep the eye moving.
   prologue: [
-    // Tall ancient totems flanking the central hub
-    { key: VISUAL_REVAMP_KEYS.PROP_RUNE_TOTEM, x: 760, y: 480, depth: 2 },
-    { key: VISUAL_REVAMP_KEYS.PROP_RUNE_TOTEM, x: 1040, y: 480, depth: 2 },
+    // Tall ancient totems flanking the central hub (tile centres, row 15)
+    { key: VISUAL_REVAMP_KEYS.PROP_RUNE_TOTEM, x: 752, y: 496, depth: 2 },
+    { key: VISUAL_REVAMP_KEYS.PROP_RUNE_TOTEM, x: 1072, y: 496, depth: 2 },
     // Glowing crystal accent on the rune branch (north) and console branch (south)
     {
       key: VISUAL_REVAMP_KEYS.PROP_RUNE_CRYSTAL,
-      x: 900, y: 200, depth: 3,
-      anim: { key: 'prop-rune-crystal-pulse', frameCount: 4, frameRate: 4 },
+      x: 912, y: 208, depth: 3,
+      hover: { amplitude: 4, duration: 2600 },
     },
     {
       key: VISUAL_REVAMP_KEYS.PROP_RUNE_CRYSTAL,
-      x: 900, y: 590, depth: 3,
-      anim: { key: 'prop-rune-crystal-pulse', frameCount: 4, frameRate: 4 },
+      x: 912, y: 592, depth: 3,
+      hover: { amplitude: 4, duration: 2300 },
     },
-    // Floating orbs that drift slowly — one near each branch
+    // Floating orbs that drift slowly — parked over floor tiles, not void
     {
       key: VISUAL_REVAMP_KEYS.PROP_FLOATING_ORB,
-      x: 500, y: 260, depth: 5,
+      x: 400, y: 368, depth: 5,
       hover: { amplitude: 10, duration: 2400 },
     },
     {
       key: VISUAL_REVAMP_KEYS.PROP_FLOATING_ORB,
-      x: 1300, y: 530, depth: 5,
+      x: 1088, y: 464, depth: 5,
       hover: { amplitude: 12, duration: 2100 },
     },
-    // Vertical energy beams flanking the boss gate (east corridor)
-    { key: VISUAL_REVAMP_KEYS.PROP_ENERGY_BEAM, x: 1760, y: 380, depth: 1 },
-    { key: VISUAL_REVAMP_KEYS.PROP_ENERGY_BEAM, x: 1900, y: 380, depth: 1 },
+    // Vertical energy beams flanking the gate cluster (east corridor)
+    { key: VISUAL_REVAMP_KEYS.PROP_ENERGY_BEAM, x: 1712, y: 400, depth: 1 },
+    { key: VISUAL_REVAMP_KEYS.PROP_ENERGY_BEAM, x: 2112, y: 400, depth: 1 },
   ],
 
   // ── ARRAY PLAINS — living farmland map, world 1920×1440 ──────────────

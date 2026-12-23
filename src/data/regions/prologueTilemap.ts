@@ -173,19 +173,14 @@ const applyRouteEdges = (grid: number[][], routeMask: boolean[][]): void => {
     for (let col = 0; col < PROLOGUE_MAP_COLUMNS; col += 1) {
       if (!isRouteCell(routeMask, row, col)) continue;
 
-      const hasTop = isRouteCell(routeMask, row - 1, col);
       const hasBottom = isRouteCell(routeMask, row + 1, col);
       const hasLeft = isRouteCell(routeMask, row, col - 1);
       const hasRight = isRouteCell(routeMask, row, col + 1);
 
-      if (!hasTop && !hasLeft) {
-        grid[row][col] = PROLOGUE_TILE_FRAMES.CLIFF_NORTH_WEST_CORNER;
-        continue;
-      }
-      if (!hasTop && !hasRight) {
-        grid[row][col] = PROLOGUE_TILE_FRAMES.CLIFF_NORTH_EAST_CORNER;
-        continue;
-      }
+      // Only the south edge wears a cliff face: it is the drop the eye reads
+      // below a floating platform. North/west/east cliff frames drew the same
+      // hanging face INSIDE the floor on the other three sides, so those
+      // edges keep their floor frame.
       if (!hasBottom && !hasLeft) {
         grid[row][col] = PROLOGUE_TILE_FRAMES.CLIFF_SOUTH_WEST_CORNER;
         continue;
@@ -194,20 +189,9 @@ const applyRouteEdges = (grid: number[][], routeMask: boolean[][]): void => {
         grid[row][col] = PROLOGUE_TILE_FRAMES.CLIFF_SOUTH_EAST_CORNER;
         continue;
       }
-      if (!hasTop) {
-        grid[row][col] = PROLOGUE_TILE_FRAMES.CLIFF_NORTH;
-        continue;
-      }
       if (!hasBottom) {
         grid[row][col] = PROLOGUE_TILE_FRAMES.CLIFF_SOUTH;
         continue;
-      }
-      if (!hasLeft) {
-        grid[row][col] = PROLOGUE_TILE_FRAMES.CLIFF_WEST;
-        continue;
-      }
-      if (!hasRight) {
-        grid[row][col] = PROLOGUE_TILE_FRAMES.CLIFF_EAST;
       }
     }
   }

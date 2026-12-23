@@ -128,20 +128,27 @@ describe('prologue tilemap route', () => {
     expect(grid[0][0]).toBe(PROLOGUE_EMPTY_TILE);
   });
 
-  it('maps exposed spawn boundaries to directional cliff and corner tiles', () => {
+  it('maps only the south spawn boundary to cliff tiles; other edges stay floor', () => {
     const grid = buildPrologueTileGrid();
     const spawn = getRect('spawn');
     const startCol = spawn.x / PROLOGUE_TILE_SIZE;
     const startRow = spawn.y / PROLOGUE_TILE_SIZE;
     const bottomRow = startRow + 3;
     const rightCol = startCol + 7;
+    const floorFrames = [
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR,
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR_CRACKED,
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR_PATCH,
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR_ORNAMENT,
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR_CRACKED_ALT,
+    ];
 
-    expect(grid[startRow][startCol]).toBe(PROLOGUE_TILE_FRAMES.CLIFF_NORTH_WEST_CORNER);
-    expect(grid[startRow][rightCol]).toBe(PROLOGUE_TILE_FRAMES.CLIFF_NORTH_EAST_CORNER);
+    expect(floorFrames).toContain(grid[startRow][startCol]);
+    expect(floorFrames).toContain(grid[startRow][rightCol]);
     expect(grid[bottomRow][startCol]).toBe(PROLOGUE_TILE_FRAMES.CLIFF_SOUTH_WEST_CORNER);
     expect(grid[bottomRow][rightCol]).toBe(PROLOGUE_TILE_FRAMES.CLIFF_SOUTH_EAST_CORNER);
-    expect(grid[startRow][startCol + 3]).toBe(PROLOGUE_TILE_FRAMES.CLIFF_NORTH);
-    expect(grid[startRow + 1][startCol]).toBe(PROLOGUE_TILE_FRAMES.CLIFF_WEST);
+    expect(floorFrames).toContain(grid[startRow][startCol + 3]);
+    expect(floorFrames).toContain(grid[startRow + 1][startCol]);
     expect(grid[bottomRow][startCol + 3]).toBe(PROLOGUE_TILE_FRAMES.CLIFF_SOUTH);
     expect([
       PROLOGUE_TILE_FRAMES.ROUTE_FLOOR,
@@ -180,8 +187,20 @@ describe('prologue tilemap route', () => {
 
     expect(grid[15][26]).toBe(PROLOGUE_TILE_FRAMES.CLIFF_SOUTH);
     expect(grid[15][30]).toBe(PROLOGUE_TILE_FRAMES.CLIFF_SOUTH);
-    expect(grid[16][27]).toBe(PROLOGUE_TILE_FRAMES.CLIFF_WEST);
-    expect(grid[16][29]).toBe(PROLOGUE_TILE_FRAMES.CLIFF_EAST);
+    expect([
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR,
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR_CRACKED,
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR_PATCH,
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR_ORNAMENT,
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR_CRACKED_ALT,
+    ]).toContain(grid[16][27]);
+    expect([
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR,
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR_CRACKED,
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR_PATCH,
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR_ORNAMENT,
+      PROLOGUE_TILE_FRAMES.ROUTE_FLOOR_CRACKED_ALT,
+    ]).toContain(grid[16][29]);
     expect([
       PROLOGUE_TILE_FRAMES.ROUTE_FLOOR,
       PROLOGUE_TILE_FRAMES.ROUTE_FLOOR_CRACKED,

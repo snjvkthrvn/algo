@@ -19,6 +19,8 @@ const DOOR_H = 24;
 
 export interface ChamberShellTextures {
   doorTexture?: string;
+  /** Open-state door art swapped in by unbar() when provided. */
+  doorOpenTexture?: string;
   plaqueTexture?: string;
   /** Plaque engraving color — wood-brown by default, stone rooms override. */
   plaqueTextColor?: string;
@@ -39,6 +41,7 @@ export class ChamberShell {
     this.scene = scene;
     this.textures = {
       doorTexture: textures.doorTexture ?? GRAIN_CHAMBER_KEYS.DOOR_PLANKS,
+      doorOpenTexture: textures.doorOpenTexture ?? textures.doorTexture ?? GRAIN_CHAMBER_KEYS.DOOR_PLANKS,
       plaqueTexture: textures.plaqueTexture ?? GRAIN_CHAMBER_KEYS.PAR_PLAQUE,
       plaqueTextColor: textures.plaqueTextColor ?? "#5b3f1e",
     };
@@ -116,6 +119,10 @@ export class ChamberShell {
   /** Bar lifts, door swings open, light spills in. */
   unbar(onDone?: () => void): void {
     a11yManager.announce("The doors swing open.", true);
+    const doorImage = this.northDoor.list[0] as Phaser.GameObjects.Image | undefined;
+    if (doorImage && this.scene.textures.exists(this.textures.doorOpenTexture)) {
+      doorImage.setTexture(this.textures.doorOpenTexture);
+    }
     const { width } = this.scene.cameras.main;
     const light = this.scene.add
       .rectangle(width / 2, 0, DOOR_W, 0, COLORS.TEXT_LIGHT, 0.35)

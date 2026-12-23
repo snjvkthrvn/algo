@@ -169,15 +169,15 @@ export class PrologueScene extends Phaser.Scene {
       .rectangle(0, 0, WORLD_WIDTH, WORLD_HEIGHT, COLORS.VOID_BLACK, 1)
       .setOrigin(0)
       .setDepth(-100);
-    const chamber = this.add
-      .image(WORLD_WIDTH / 2, WORLD_HEIGHT / 2, VISUAL_REVAMP_KEYS.PROLOGUE_BG)
-      .setOrigin(0.5)
-      .setDepth(-95)
-      .setAlpha(0.46);
-    const source = chamber.texture.getSourceImage() as HTMLImageElement;
-    const sWidth = source.width || WORLD_WIDTH;
-    const sHeight = source.height || WORLD_HEIGHT;
-    chamber.setScale(Math.max(WORLD_WIDTH / sWidth, WORLD_HEIGHT / sHeight));
+    // Recreation: the painted chamber plate double-drew geometry under the
+    // tile floor (VISION section 5, wound 1). The ground is now a tileable
+    // void texture; the painting stays registered for title/codex use only.
+    if (this.textures.exists(VISUAL_REVAMP_KEYS.PROLOGUE_VOID_BG)) {
+      this.add
+        .tileSprite(0, 0, WORLD_WIDTH, WORLD_HEIGHT, VISUAL_REVAMP_KEYS.PROLOGUE_VOID_BG)
+        .setOrigin(0)
+        .setDepth(-95);
+    }
 
     // === ATMOSPHERE ===
     this.createStarfield(WORLD_WIDTH, WORLD_HEIGHT);
@@ -628,8 +628,8 @@ export class PrologueScene extends Phaser.Scene {
         locked: VISUAL_REVAMP_KEYS.PROP_BOSS_GATE_LOCKED,
         unlocked: VISUAL_REVAMP_KEYS.PROP_BOSS_GATE_OPEN,
       },
-      imageScale: 0.25,
-      imageOriginY: 0.84,
+      imageScale: 1.5,
+      imageOriginY: 1,
       initialState: bossGateVisuallyOpen ? "unlocked" : "locked",
       onInteract: () => {
         if (progressionSystem.isBossGateOpen()) {
@@ -655,11 +655,11 @@ export class PrologueScene extends Phaser.Scene {
       prompt: gatewayOpen ? "[SPACE] Enter Gateway" : "Sealed",
       locked: !gatewayOpen,
       imageByState: {
-        locked: VISUAL_REVAMP_KEYS.PROP_BOSS_GATE_LOCKED,
-        unlocked: VISUAL_REVAMP_KEYS.PORTAL_FIELD,
+        locked: VISUAL_REVAMP_KEYS.PROLOGUE_PORTAL_GATEWAY,
+        unlocked: VISUAL_REVAMP_KEYS.PROLOGUE_PORTAL_GATEWAY,
       },
-      imageScale: 0.25,
-      imageOriginY: 0.86,
+      imageScale: 1,
+      imageOriginY: 1,
       initialState: gatewayVisuallyOpen ? "unlocked" : "locked",
       onInteract: () => {
         if (progressionSystem.isGatewayOpen()) {

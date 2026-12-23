@@ -54,6 +54,8 @@ export const VISUAL_REVAMP_KEYS = {
   PORTAL_FOREST: "visual-revamp-portal-forest",
   PORTAL_GRAPH: "visual-revamp-portal-graph",
   PORTAL_CORE: "visual-revamp-portal-core",
+  PROLOGUE_VOID_BG: "visual-revamp-prologue-void-bg",
+  PROLOGUE_PORTAL_GATEWAY: "visual-revamp-prologue-portal-gateway",
   PROP_FIELD_SIGN: "visual-revamp-prop-field-sign",
   PROP_PUZZLE_SHRINE: "visual-revamp-prop-puzzle-shrine",
   PROP_BOSS_GATE_LOCKED: "visual-revamp-prop-boss-gate-locked",
@@ -66,7 +68,7 @@ export const VISUAL_REVAMP_KEYS = {
   // Single-frame static props use scene.add.image; sprite-sheet props use
   // scene.add.sprite + scene.anims.create with the frame counts noted in
   // REGION_PROP_SPRITE_ASSETS below.
-  PROP_RUNE_CRYSTAL: "visual-revamp-prop-rune-crystal", // 4-frame pulse
+  PROP_RUNE_CRYSTAL: "visual-revamp-prop-rune-crystal", // static crystal (was 4-frame stub sheet)
   PROP_FLOATING_ORB: "visual-revamp-prop-floating-orb",
   PROP_RUNE_TOTEM: "visual-revamp-prop-rune-totem",
   PROP_ENERGY_BEAM: "visual-revamp-prop-energy-beam",
@@ -302,6 +304,7 @@ export const SORTING_MILL_SHEET_ASSETS: AssetEntry[] = [
  */
 export const PROLOGUE_CHAMBER_KEYS = {
   GATE_DOOR: "prologue-chamber-gate-door",
+  GATE_DOOR_OPEN: "prologue-chamber-gate-door-open",
   PAR_PLAQUE: "prologue-chamber-par-plaque",
   LEVER: "prologue-chamber-lever",
   CRACK_DECALS: "prologue-chamber-crack-decals",
@@ -314,6 +317,10 @@ export const PROLOGUE_CHAMBER_IMAGE_ASSETS: AssetEntry[] = [
   {
     key: PROLOGUE_CHAMBER_KEYS.GATE_DOOR,
     path: `${PROLOGUE_CHAMBER_BASE}/gate_door.png`,
+  },
+  {
+    key: PROLOGUE_CHAMBER_KEYS.GATE_DOOR_OPEN,
+    path: `${PROLOGUE_CHAMBER_BASE}/gate_door_open.png`,
   },
   {
     key: PROLOGUE_CHAMBER_KEYS.PAR_PLAQUE,
@@ -773,11 +780,19 @@ export const VISUAL_REVAMP_IMAGE_ASSETS: AssetEntry[] = [
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_BOSS_GATE_LOCKED,
-    path: `${VISUAL_REVAMP_BASE}/objects/props/boss_gate_locked.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/prologue/boss_gate_locked_v1.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_BOSS_GATE_OPEN,
-    path: `${VISUAL_REVAMP_BASE}/objects/props/boss_gate_open.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/prologue/boss_gate_open_v1.png`,
+  },
+  {
+    key: VISUAL_REVAMP_KEYS.PROLOGUE_VOID_BG,
+    path: `${VISUAL_REVAMP_BASE}/regions/prologue_void_backdrop_v1.png`,
+  },
+  {
+    key: VISUAL_REVAMP_KEYS.PROLOGUE_PORTAL_GATEWAY,
+    path: `${VISUAL_REVAMP_BASE}/props/prologue/portal_gateway_v1.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_SAVE_OBELISK,
@@ -799,15 +814,15 @@ export const VISUAL_REVAMP_IMAGE_ASSETS: AssetEntry[] = [
   // REGION_PROP_SPRITE_ASSETS below (they need frameWidth/frameHeight).
   {
     key: VISUAL_REVAMP_KEYS.PROP_FLOATING_ORB,
-    path: `${VISUAL_REVAMP_BASE}/props/prologue/floating_orb.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/prologue/floating_orb_v1.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_RUNE_TOTEM,
-    path: `${VISUAL_REVAMP_BASE}/props/prologue/rune_totem.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/prologue/rune_totem_v1.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_ENERGY_BEAM,
-    path: `${VISUAL_REVAMP_BASE}/props/prologue/energy_beam.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/prologue/energy_beam_v1.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_SCARECROW,
@@ -1432,7 +1447,7 @@ export const DEV_GYM_SPRITE_ASSETS: AssetEntry[] = [
 export const REGION_PROP_SPRITE_ASSETS: AssetEntry[] = [
   {
     key: VISUAL_REVAMP_KEYS.PROP_RUNE_CRYSTAL,
-    path: `${VISUAL_REVAMP_BASE}/props/prologue/rune_crystal.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/prologue/rune_crystal_v1.png`,
     frameWidth: 48,
     frameHeight: 48,
   },
@@ -1753,6 +1768,8 @@ const PROLOGUE_SCENE_VISUAL_KEYS = new Set<string>([
   VISUAL_REVAMP_KEYS.PORTAL_FIELD,
   VISUAL_REVAMP_KEYS.PROP_BOSS_GATE_LOCKED,
   VISUAL_REVAMP_KEYS.PROP_BOSS_GATE_OPEN,
+  VISUAL_REVAMP_KEYS.PROLOGUE_VOID_BG,
+  VISUAL_REVAMP_KEYS.PROLOGUE_PORTAL_GATEWAY,
   // Phase 7 cosmic props
   VISUAL_REVAMP_KEYS.PROP_FLOATING_ORB,
   VISUAL_REVAMP_KEYS.PROP_RUNE_TOTEM,
