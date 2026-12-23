@@ -78,8 +78,8 @@ export const VISUAL_REVAMP_KEYS = {
   PROP_LANTERN_POST: "visual-revamp-prop-lantern-post", // 6-frame flicker
   PROP_LILY_PAD_CLUSTER: "visual-revamp-prop-lily-pad-cluster",
   PROP_DRAGONFLY: "visual-revamp-prop-dragonfly", // 6-frame wings
-  // Speaker portraits (Phase 11) — 64x64 head-and-shoulders crops generated
-  // by art_sources/generate_portraits.py from the existing character sprites.
+  // Speaker portraits — 64x64 character portraits (repaired v2 art for
+  // Prologue/AP/TR speakers + Phase 11 crops for remaining cast).
   // DialogueBox.show() swaps PORTRAIT_FRAME texture based on speaker name.
   PORTRAIT_PROFESSOR_NODE: "visual-revamp-portrait-professor-node",
   PORTRAIT_RUNE_KEEPER: "visual-revamp-portrait-rune-keeper",
@@ -359,9 +359,7 @@ export const PROLOGUE_TRIAL_SHEET_ASSETS: AssetEntry[] = [
 
 /**
  * Array Plains overworld terrain tilesheet — 8x7 grid of 32px tiles
- * (grass/path/soil rows 0-2, wheat/water rows 3-6), harvested from two
- * registration-framed 4x imagegen sheets
- * (art_sources/visual_revamp/replacements/ap_ground_* + ap_features_*).
+ * (grass/path/soil rows 0-2, wheat/water rows 3-6; v2 art-repaired sheet).
  * Frame layout is the binding contract in
  * src/data/regions/arrayPlainsTilemap.ts; the retired living-map painting
  * is archived beside the sources as composition reference.
@@ -373,7 +371,7 @@ export const ARRAY_PLAINS_TILEMAP_KEYS = {
 export const ARRAY_PLAINS_TILEMAP_SHEET_ASSETS: AssetEntry[] = [
   {
     key: ARRAY_PLAINS_TILEMAP_KEYS.TERRAIN,
-    path: "assets/visual_revamp/regions/ap_terrain_v1.png",
+    path: "assets/visual_revamp/regions/ap_terrain_v2.png",
     frameWidth: 32,
     frameHeight: 32,
   },
@@ -383,9 +381,9 @@ export const ARRAY_PLAINS_TILEMAP_SHEET_ASSETS: AssetEntry[] = [
  * Array Plains landmark props — individually placed transparent sprites at
  * terrain density (32px logical grid, sizes in 32px multiples), replacing
  * the scenery that was baked into the retired living-map painting.
- * Buildings are imagegen (sources in art_sources/visual_revamp/replacements);
- * flora/fences/bridges are deterministic PIL pieces sharing the tileset
- * palette. Placement data lives in src/data/regions/arrayPlainsLandmarks.ts.
+ * Buildings, flora, bridges, and boss gates are imagegen sprites (repaired
+ * v2 assets for farmhouse, flora, bridges, grovestone, and gates).
+ * Placement data lives in src/data/regions/arrayPlainsLandmarks.ts.
  */
 export const AP_LANDMARK_KEYS = {
   SHED: "ap-landmark-shed",
@@ -404,19 +402,19 @@ export const AP_LANDMARK_KEYS = {
 } as const;
 
 export const AP_LANDMARK_IMAGE_ASSETS: AssetEntry[] = [
-  { key: AP_LANDMARK_KEYS.SHED, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_shed_v1.png` },
-  { key: AP_LANDMARK_KEYS.BARN, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_barn_v1.png` },
-  { key: AP_LANDMARK_KEYS.SILO, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_silo_v1.png` },
-  { key: AP_LANDMARK_KEYS.FARMHOUSE, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_farmhouse_v1.png` },
-  { key: AP_LANDMARK_KEYS.TREE_LARGE, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_tree_large_v1.png` },
-  { key: AP_LANDMARK_KEYS.TREE_SMALL, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_tree_small_v1.png` },
-  { key: AP_LANDMARK_KEYS.BUSH, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_bush_v1.png` },
-  { key: AP_LANDMARK_KEYS.BRIDGE_BROKEN, path: `${VISUAL_REVAMP_BASE}/props/ap_bridge_broken_v1.png` },
-  { key: AP_LANDMARK_KEYS.BRIDGE_REPAIRED, path: `${VISUAL_REVAMP_BASE}/props/ap_bridge_repaired_v1.png` },
-  { key: AP_LANDMARK_KEYS.ARCH, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_arch_v1.png` },
-  { key: AP_LANDMARK_KEYS.GROVE_STONE, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_grovestone_v1.png` },
-  { key: AP_LANDMARK_KEYS.BOSSGATE_LOCKED, path: `${VISUAL_REVAMP_BASE}/props/ap_bossgate_locked_v1.png` },
-  { key: AP_LANDMARK_KEYS.BOSSGATE_OPEN, path: `${VISUAL_REVAMP_BASE}/props/ap_bossgate_open_v1.png` },
+  { key: AP_LANDMARK_KEYS.SHED, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_shed_v2.png` },
+  { key: AP_LANDMARK_KEYS.BARN, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_barn_v2.png` },
+  { key: AP_LANDMARK_KEYS.SILO, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_silo_v2.png` },
+  { key: AP_LANDMARK_KEYS.FARMHOUSE, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_farmhouse_v2.png` },
+  { key: AP_LANDMARK_KEYS.TREE_LARGE, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_tree_large_v2.png` },
+  { key: AP_LANDMARK_KEYS.TREE_SMALL, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_tree_small_v2.png` },
+  { key: AP_LANDMARK_KEYS.BUSH, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_bush_v2.png` },
+  { key: AP_LANDMARK_KEYS.BRIDGE_BROKEN, path: `${VISUAL_REVAMP_BASE}/props/ap_bridge_broken_v3.png` },
+  { key: AP_LANDMARK_KEYS.BRIDGE_REPAIRED, path: `${VISUAL_REVAMP_BASE}/props/ap_bridge_repaired_v3.png` },
+  { key: AP_LANDMARK_KEYS.ARCH, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_arch_v2.png` },
+  { key: AP_LANDMARK_KEYS.GROVE_STONE, path: `${VISUAL_REVAMP_BASE}/props/ap_landmark_grovestone_v2.png` },
+  { key: AP_LANDMARK_KEYS.BOSSGATE_LOCKED, path: `${VISUAL_REVAMP_BASE}/props/ap_bossgate_locked_v3.png` },
+  { key: AP_LANDMARK_KEYS.BOSSGATE_OPEN, path: `${VISUAL_REVAMP_BASE}/props/ap_bossgate_open_v3.png` },
 ];
 
 /** Split-rail fence kit: 6 32px frames (H seg/L end/R end, V seg/top/bottom). */
@@ -427,7 +425,7 @@ export const AP_FENCE_KEYS = {
 export const AP_FENCE_SHEET_ASSETS: AssetEntry[] = [
   {
     key: AP_FENCE_KEYS.KIT,
-    path: `${VISUAL_REVAMP_BASE}/props/ap_fence_kit_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/ap_fence_kit_v2.png`,
     frameWidth: 32,
     frameHeight: 32,
   },
@@ -435,8 +433,8 @@ export const AP_FENCE_SHEET_ASSETS: AssetEntry[] = [
 
 /**
  * Twin Rivers overworld terrain tilesheet — 8x10 grid of 32px tiles
- * (ground rows 0-3, water/reed rows 4-7, bridge-deck/dock rows 8-9),
- * harvested from three 4x registration sheets (art_sources/.../tr_*).
+ * (ground rows 0-3, water/reed rows 4-7, bridge-deck/dock rows 8-9;
+ * v2 art-repaired sheet).
  * Frame layout contract: src/data/regions/twinRiversTilemap.ts.
  */
 export const TWIN_RIVERS_TILEMAP_KEYS = {
@@ -446,7 +444,7 @@ export const TWIN_RIVERS_TILEMAP_KEYS = {
 export const TWIN_RIVERS_TILEMAP_SHEET_ASSETS: AssetEntry[] = [
   {
     key: TWIN_RIVERS_TILEMAP_KEYS.TERRAIN,
-    path: "assets/visual_revamp/regions/tr_terrain_v1.png",
+    path: "assets/visual_revamp/regions/tr_terrain_v2.png",
     frameWidth: 32,
     frameHeight: 32,
   },
@@ -471,11 +469,11 @@ export const TR_LANDMARK_KEYS = {
 } as const;
 
 export const TR_LANDMARK_IMAGE_ASSETS: AssetEntry[] = [
-  { key: TR_LANDMARK_KEYS.TREE_LARGE, path: `${VISUAL_REVAMP_BASE}/props/tr_landmark_tree_large_v1.png` },
-  { key: TR_LANDMARK_KEYS.TREE_SMALL, path: `${VISUAL_REVAMP_BASE}/props/tr_landmark_tree_small_v1.png` },
-  { key: TR_LANDMARK_KEYS.BUSH, path: `${VISUAL_REVAMP_BASE}/props/tr_landmark_bush_v1.png` },
-  { key: TR_LANDMARK_KEYS.LANTERN, path: `${VISUAL_REVAMP_BASE}/props/tr_prop_lantern_v1.png` },
-  { key: TR_LANDMARK_KEYS.PILLAR, path: `${VISUAL_REVAMP_BASE}/props/tr_prop_pillar_v1.png` },
+  { key: TR_LANDMARK_KEYS.TREE_LARGE, path: `${VISUAL_REVAMP_BASE}/props/tr_landmark_tree_large_v2.png` },
+  { key: TR_LANDMARK_KEYS.TREE_SMALL, path: `${VISUAL_REVAMP_BASE}/props/tr_landmark_tree_small_v2.png` },
+  { key: TR_LANDMARK_KEYS.BUSH, path: `${VISUAL_REVAMP_BASE}/props/tr_landmark_bush_v2.png` },
+  { key: TR_LANDMARK_KEYS.LANTERN, path: `${VISUAL_REVAMP_BASE}/props/tr_prop_lantern_v2.png` },
+  { key: TR_LANDMARK_KEYS.PILLAR, path: `${VISUAL_REVAMP_BASE}/props/tr_prop_pillar_v2.png` },
   { key: TR_LANDMARK_KEYS.BRIDGE_TOWER_NORTH, path: `${VISUAL_REVAMP_BASE}/props/tr_bridge_tower_north_v1.png` },
   { key: TR_LANDMARK_KEYS.BRIDGE_TOWER_SOUTH, path: `${VISUAL_REVAMP_BASE}/props/tr_bridge_tower_south_v1.png` },
   { key: TR_LANDMARK_KEYS.SERPENT_GATE, path: `${VISUAL_REVAMP_BASE}/props/tr_serpent_gate_v1.png` },
@@ -510,13 +508,13 @@ export const INTERACTABLE_PROP_IMAGE_ASSETS: AssetEntry[] = [
 export const GRAIN_CHAMBER_SHEET_ASSETS: AssetEntry[] = [
   {
     key: GRAIN_CHAMBER_KEYS.GRAIN_DECALS,
-    path: `${GRAIN_CHAMBER_BASE}/grain_decals.png`,
+    path: `${GRAIN_CHAMBER_BASE}/grain_decals_v2.png`,
     frameWidth: 16,
     frameHeight: 16,
   },
   {
     key: GRAIN_CHAMBER_KEYS.CHICKEN_SHEET,
-    path: `${GRAIN_CHAMBER_BASE}/chicken.png`,
+    path: `${GRAIN_CHAMBER_BASE}/chicken_v2.png`,
     frameWidth: 24,
     frameHeight: 24,
   },
@@ -544,7 +542,7 @@ export const PAIRING_GROUNDS_IMAGE_ASSETS: AssetEntry[] = [
 export const PAIRING_GROUNDS_SHEET_ASSETS: AssetEntry[] = [
   {
     key: PAIRING_GROUNDS_KEYS.CHIP_SHEET,
-    path: `${PAIRING_GROUNDS_BASE}/chips.png`,
+    path: `${PAIRING_GROUNDS_BASE}/chips_v2.png`,
     frameWidth: 16,
     frameHeight: 16,
   },
@@ -713,23 +711,23 @@ export const VISUAL_REVAMP_IMAGE_ASSETS: AssetEntry[] = [
   },
   {
     key: VISUAL_REVAMP_KEYS.PROFESSOR_NODE,
-    path: `${VISUAL_REVAMP_BASE}/characters/professor_node.png`,
+    path: `${VISUAL_REVAMP_BASE}/characters/professor_node_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.RUNE_KEEPER,
-    path: `${VISUAL_REVAMP_BASE}/characters/rune_keeper.png`,
+    path: `${VISUAL_REVAMP_BASE}/characters/rune_keeper_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.CONSOLE_KEEPER,
-    path: `${VISUAL_REVAMP_BASE}/characters/console_keeper.png`,
+    path: `${VISUAL_REVAMP_BASE}/characters/console_keeper_v4.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.VILLAGE_ELDER,
-    path: `${VISUAL_REVAMP_BASE}/characters/village_elder.png`,
+    path: `${VISUAL_REVAMP_BASE}/characters/village_elder_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.HASH_KEEPER,
-    path: `${VISUAL_REVAMP_BASE}/characters/hash_keeper_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/characters/hash_keeper_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTAL_VOID,
@@ -737,31 +735,31 @@ export const VISUAL_REVAMP_IMAGE_ASSETS: AssetEntry[] = [
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTAL_FIELD,
-    path: `${VISUAL_REVAMP_BASE}/objects/portals/field.png`,
+    path: `${VISUAL_REVAMP_BASE}/objects/portals/field_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTAL_WATER,
-    path: `${VISUAL_REVAMP_BASE}/objects/portals/water.png`,
+    path: `${VISUAL_REVAMP_BASE}/objects/portals/water_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTAL_MOUNTAIN,
-    path: `${VISUAL_REVAMP_BASE}/objects/portals/mountain.png`,
+    path: `${VISUAL_REVAMP_BASE}/objects/portals/mountain_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTAL_CANAL,
-    path: `${VISUAL_REVAMP_BASE}/objects/portals/canal.png`,
+    path: `${VISUAL_REVAMP_BASE}/objects/portals/canal_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTAL_FOREST,
-    path: `${VISUAL_REVAMP_BASE}/objects/portals/forest.png`,
+    path: `${VISUAL_REVAMP_BASE}/objects/portals/forest_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTAL_GRAPH,
-    path: `${VISUAL_REVAMP_BASE}/objects/portals/graph.png`,
+    path: `${VISUAL_REVAMP_BASE}/objects/portals/graph_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTAL_CORE,
-    path: `${VISUAL_REVAMP_BASE}/objects/portals/core.png`,
+    path: `${VISUAL_REVAMP_BASE}/objects/portals/core_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_FIELD_SIGN,
@@ -769,7 +767,7 @@ export const VISUAL_REVAMP_IMAGE_ASSETS: AssetEntry[] = [
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_PUZZLE_SHRINE,
-    path: `${VISUAL_REVAMP_BASE}/objects/props/puzzle_shrine.png`,
+    path: `${VISUAL_REVAMP_BASE}/objects/props/puzzle_shrine_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_BOSS_GATE_LOCKED,
@@ -781,11 +779,11 @@ export const VISUAL_REVAMP_IMAGE_ASSETS: AssetEntry[] = [
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_SAVE_OBELISK,
-    path: `${VISUAL_REVAMP_BASE}/objects/props/save_obelisk.png`,
+    path: `${VISUAL_REVAMP_BASE}/objects/props/save_obelisk_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_ARRAY_MARKER,
-    path: `${VISUAL_REVAMP_BASE}/objects/props/array_marker.png`,
+    path: `${VISUAL_REVAMP_BASE}/objects/props/array_marker_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_WATER_BUOY,
@@ -793,102 +791,102 @@ export const VISUAL_REVAMP_IMAGE_ASSETS: AssetEntry[] = [
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_CORE_TERMINAL,
-    path: `${VISUAL_REVAMP_BASE}/objects/props/core_terminal.png`,
+    path: `${VISUAL_REVAMP_BASE}/objects/props/core_terminal_v3.png`,
   },
   // Static region props (Phase 7) — sprite-sheet props live in
   // REGION_PROP_SPRITE_ASSETS below (they need frameWidth/frameHeight).
   {
     key: VISUAL_REVAMP_KEYS.PROP_FLOATING_ORB,
-    path: `${VISUAL_REVAMP_BASE}/props/prologue/floating_orb.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/prologue/floating_orb_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_RUNE_TOTEM,
-    path: `${VISUAL_REVAMP_BASE}/props/prologue/rune_totem.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/prologue/rune_totem_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_ENERGY_BEAM,
-    path: `${VISUAL_REVAMP_BASE}/props/prologue/energy_beam.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/prologue/energy_beam_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_SCARECROW,
-    path: `${VISUAL_REVAMP_BASE}/props/array_plains/scarecrow.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/array_plains/scarecrow_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_HAY_BALE,
-    path: `${VISUAL_REVAMP_BASE}/props/array_plains/hay_bale.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/array_plains/hay_bale_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_WATERING_CAN,
-    path: `${VISUAL_REVAMP_BASE}/props/array_plains/watering_can.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/array_plains/watering_can_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_SMALL_BOAT,
-    path: `${VISUAL_REVAMP_BASE}/props/twin_rivers/small_boat.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/twin_rivers/small_boat_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PROP_LILY_PAD_CLUSTER,
     path: `${VISUAL_REVAMP_BASE}/props/twin_rivers/lily_pad_cluster.png`,
   },
-  // Speaker portraits (Phase 11) — 64x64 each, loaded by BootScene as
-  // part of VISUAL_REVAMP_IMAGE_ASSETS so DialogueBox can swap textures
-  // synchronously. Total weight: ~40 KB across all 14 portraits.
+  // Speaker portraits — 64x64 each, preloaded per-region and per-puzzle
+  // so DialogueBox and NameItBeat can swap textures synchronously without
+  // bloating the initial boot bundle (10 v2 art-repaired portraits + 4 Phase 11 crops).
   {
     key: VISUAL_REVAMP_KEYS.PORTRAIT_PROFESSOR_NODE,
-    path: `${VISUAL_REVAMP_BASE}/portraits/professor_node.png`,
+    path: `${VISUAL_REVAMP_BASE}/portraits/professor_node_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTRAIT_RUNE_KEEPER,
-    path: `${VISUAL_REVAMP_BASE}/portraits/rune_keeper.png`,
+    path: `${VISUAL_REVAMP_BASE}/portraits/rune_keeper_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTRAIT_CONSOLE_KEEPER,
-    path: `${VISUAL_REVAMP_BASE}/portraits/console_keeper.png`,
+    path: `${VISUAL_REVAMP_BASE}/portraits/console_keeper_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTRAIT_WATCHER,
-    path: `${VISUAL_REVAMP_BASE}/portraits/watcher.png`,
+    path: `${VISUAL_REVAMP_BASE}/portraits/watcher_v3.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTRAIT_GLITCH,
-    path: `${VISUAL_REVAMP_BASE}/portraits/glitch.png`,
+    path: `${VISUAL_REVAMP_BASE}/portraits/glitch_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTRAIT_SORTING_FARMER,
-    path: `${VISUAL_REVAMP_BASE}/portraits/sorting_farmer.png`,
+    path: `${VISUAL_REVAMP_BASE}/portraits/sorting_farmer_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTRAIT_BASKET_KEEPER,
-    path: `${VISUAL_REVAMP_BASE}/portraits/basket_keeper.png`,
+    path: `${VISUAL_REVAMP_BASE}/portraits/basket_keeper_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTRAIT_CROP_SORTER,
-    path: `${VISUAL_REVAMP_BASE}/portraits/crop_sorter.png`,
+    path: `${VISUAL_REVAMP_BASE}/portraits/crop_sorter_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTRAIT_TILE_WORKER,
-    path: `${VISUAL_REVAMP_BASE}/portraits/tile_worker.png`,
+    path: `${VISUAL_REVAMP_BASE}/portraits/tile_worker_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTRAIT_VILLAGE_ELDER,
-    path: `${VISUAL_REVAMP_BASE}/portraits/village_elder.png`,
+    path: `${VISUAL_REVAMP_BASE}/portraits/village_elder_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTRAIT_MIRROR_WALKER,
-    path: `${VISUAL_REVAMP_BASE}/portraits/mirror_walker.png`,
+    path: `${VISUAL_REVAMP_BASE}/portraits/mirror_walker_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTRAIT_BRIDGE_KEEPER,
-    path: `${VISUAL_REVAMP_BASE}/portraits/bridge_keeper.png`,
+    path: `${VISUAL_REVAMP_BASE}/portraits/bridge_keeper_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTRAIT_WINDOW_FISHER,
-    path: `${VISUAL_REVAMP_BASE}/portraits/window_fisher.png`,
+    path: `${VISUAL_REVAMP_BASE}/portraits/window_fisher_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PORTRAIT_CURRENT_RIDER,
-    path: `${VISUAL_REVAMP_BASE}/portraits/current_rider.png`,
+    path: `${VISUAL_REVAMP_BASE}/portraits/current_rider_v2.png`,
   },
-  // Phase 16 — visible boss silhouettes (procedural PIL, ~2 KB each).
+  // Visible boss figures (imagegen art replacing earlier procedural silhouettes).
   // Round 3 art-pass adds the Sentinel (Prologue boss) — codex+imagegen
   // produced a "Fractured Sentinel" matching the cosmic-cyan register
   // (cracked stone body, glowing crack seams, body fragmenting at base).
@@ -904,7 +902,7 @@ export const VISUAL_REVAMP_IMAGE_ASSETS: AssetEntry[] = [
   },
   {
     key: VISUAL_REVAMP_KEYS.BOSS_MIRROR_SERPENT_FIGURE,
-    path: `${VISUAL_REVAMP_BASE}/bosses/mirror_serpent.png`,
+    path: `${VISUAL_REVAMP_BASE}/bosses/mirror_serpent_v2.png`,
   },
   // Round 4 art-pass — pixel-art Array Plains puzzle props (codex+imagegen).
   {
@@ -1022,11 +1020,11 @@ export const VISUAL_REVAMP_IMAGE_ASSETS: AssetEntry[] = [
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_HASH_NAMEPLATE_GATES_BG,
-    path: `${VISUAL_REVAMP_BASE}/puzzles/hash_nameplate_gates_backdrop_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/puzzles/hash_nameplate_gates_backdrop_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_HASH_FREQUENCY_FORGE_BG,
-    path: `${VISUAL_REVAMP_BASE}/puzzles/hash_frequency_forge_backdrop_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/puzzles/hash_frequency_forge_backdrop_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_HASH_ANAGRAM_GARDENS_BG,
@@ -1070,7 +1068,7 @@ export const VISUAL_REVAMP_IMAGE_ASSETS: AssetEntry[] = [
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_QUEUE_PRIORITY_DOCK_BG,
-    path: `${VISUAL_REVAMP_BASE}/puzzles/queue_priority_dock_backdrop_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/puzzles/queue_priority_dock_backdrop_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_QUEUE_SCHEDULER_LOTTERY_BG,
@@ -1102,19 +1100,19 @@ export const VISUAL_REVAMP_IMAGE_ASSETS: AssetEntry[] = [
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_GRAPH_BRIDGE_MAP_BG,
-    path: `${VISUAL_REVAMP_BASE}/puzzles/graph_bridge_map_backdrop_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/puzzles/graph_bridge_map_backdrop_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_GRAPH_COURIER_DILEMMA_BG,
-    path: `${VISUAL_REVAMP_BASE}/puzzles/graph_courier_dilemma_backdrop_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/puzzles/graph_courier_dilemma_backdrop_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_GRAPH_CYCLE_BAZAAR_BG,
-    path: `${VISUAL_REVAMP_BASE}/puzzles/graph_cycle_bazaar_backdrop_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/puzzles/graph_cycle_bazaar_backdrop_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_GRAPH_ISLAND_CENSUS_BG,
-    path: `${VISUAL_REVAMP_BASE}/puzzles/graph_island_census_backdrop_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/puzzles/graph_island_census_backdrop_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_GRAPH_ECHO_BG,
@@ -1122,23 +1120,23 @@ export const VISUAL_REVAMP_IMAGE_ASSETS: AssetEntry[] = [
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_CORE_ECHO_CHAMBER_BG,
-    path: `${VISUAL_REVAMP_BASE}/puzzles/core_echo_chamber_backdrop_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/puzzles/core_echo_chamber_backdrop_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_CORE_WEIGHTED_STAIRCASE_BG,
-    path: `${VISUAL_REVAMP_BASE}/puzzles/core_weighted_staircase_backdrop_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/puzzles/core_weighted_staircase_backdrop_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_CORE_GRAND_ARCHIVE_BG,
-    path: `${VISUAL_REVAMP_BASE}/puzzles/core_grand_archive_backdrop_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/puzzles/core_grand_archive_backdrop_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_CORE_HALL_OF_PATTERNS_BG,
-    path: `${VISUAL_REVAMP_BASE}/puzzles/core_hall_of_patterns_backdrop_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/puzzles/core_hall_of_patterns_backdrop_v2.png`,
   },
   {
     key: VISUAL_REVAMP_KEYS.PUZZLE_CORE_PROTOCOL_OMEGA_BG,
-    path: `${VISUAL_REVAMP_BASE}/puzzles/core_protocol_omega_backdrop_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/puzzles/core_protocol_omega_backdrop_v2.png`,
   },
 ];
 
@@ -1432,7 +1430,7 @@ export const DEV_GYM_SPRITE_ASSETS: AssetEntry[] = [
 export const REGION_PROP_SPRITE_ASSETS: AssetEntry[] = [
   {
     key: VISUAL_REVAMP_KEYS.PROP_RUNE_CRYSTAL,
-    path: `${VISUAL_REVAMP_BASE}/props/prologue/rune_crystal.png`,
+    path: `${VISUAL_REVAMP_BASE}/props/prologue/rune_crystal_v2.png`,
     frameWidth: 48,
     frameHeight: 48,
   },
@@ -1459,7 +1457,7 @@ export const REGION_PROP_SPRITE_ASSETS: AssetEntry[] = [
 export const OVERWORLD_SHARED_CHARACTER_SPRITE_ASSETS: AssetEntry[] = [
   {
     key: VISUAL_REVAMP_KEYS.GLITCH,
-    path: `${VISUAL_REVAMP_BASE}/characters/glitch_idle_v1.png`,
+    path: `${VISUAL_REVAMP_BASE}/characters/glitch_idle_v2.png`,
     frameWidth: 128,
     frameHeight: 128,
   },
@@ -1739,6 +1737,50 @@ const PROLOGUE_SCENE_REWORK_KEYS = new Set<string>([
   PROLOGUE_REWORK_KEYS.GATE_COURTYARD,
 ]);
 
+export const PROLOGUE_PORTRAIT_KEYS = [
+  VISUAL_REVAMP_KEYS.PORTRAIT_PROFESSOR_NODE,
+  VISUAL_REVAMP_KEYS.PORTRAIT_RUNE_KEEPER,
+  VISUAL_REVAMP_KEYS.PORTRAIT_CONSOLE_KEEPER,
+  VISUAL_REVAMP_KEYS.PORTRAIT_WATCHER,
+  VISUAL_REVAMP_KEYS.PORTRAIT_GLITCH,
+] as const;
+
+export const ARRAY_PLAINS_PORTRAIT_KEYS = [
+  VISUAL_REVAMP_KEYS.PORTRAIT_VILLAGE_ELDER,
+  VISUAL_REVAMP_KEYS.PORTRAIT_SORTING_FARMER,
+  VISUAL_REVAMP_KEYS.PORTRAIT_BASKET_KEEPER,
+  VISUAL_REVAMP_KEYS.PORTRAIT_CROP_SORTER,
+  VISUAL_REVAMP_KEYS.PORTRAIT_TILE_WORKER,
+  VISUAL_REVAMP_KEYS.PORTRAIT_GLITCH,
+] as const;
+
+export const TWIN_RIVERS_PORTRAIT_KEYS = [
+  VISUAL_REVAMP_KEYS.PORTRAIT_VILLAGE_ELDER,
+  VISUAL_REVAMP_KEYS.PORTRAIT_MIRROR_WALKER,
+  VISUAL_REVAMP_KEYS.PORTRAIT_BRIDGE_KEEPER,
+  VISUAL_REVAMP_KEYS.PORTRAIT_WINDOW_FISHER,
+  VISUAL_REVAMP_KEYS.PORTRAIT_CURRENT_RIDER,
+  VISUAL_REVAMP_KEYS.PORTRAIT_GLITCH,
+] as const;
+
+export const HASH_HIGHLANDS_PORTRAIT_KEYS = [
+  VISUAL_REVAMP_KEYS.PORTRAIT_GLITCH,
+] as const;
+
+/** Return the per-region portrait keys needed if a puzzle scene is entered directly. */
+export function getPuzzlePortraitKeys(puzzleId: string): readonly string[] {
+  if (puzzleId.startsWith('p0_') || puzzleId === 'boss_sentinel') {
+    return PROLOGUE_PORTRAIT_KEYS;
+  }
+  if (puzzleId.startsWith('ap_') || puzzleId === 'boss_shuffler') {
+    return ARRAY_PLAINS_PORTRAIT_KEYS;
+  }
+  if (puzzleId.startsWith('tr_') || puzzleId === 'boss_mirror_serpent') {
+    return TWIN_RIVERS_PORTRAIT_KEYS;
+  }
+  return HASH_HIGHLANDS_PORTRAIT_KEYS;
+}
+
 const PROLOGUE_SCENE_VISUAL_KEYS = new Set<string>([
   VISUAL_REVAMP_KEYS.PROLOGUE_BG,
   VISUAL_REVAMP_KEYS.PLAYER,
@@ -1757,6 +1799,7 @@ const PROLOGUE_SCENE_VISUAL_KEYS = new Set<string>([
   VISUAL_REVAMP_KEYS.PROP_FLOATING_ORB,
   VISUAL_REVAMP_KEYS.PROP_RUNE_TOTEM,
   VISUAL_REVAMP_KEYS.PROP_ENERGY_BEAM,
+  ...PROLOGUE_PORTRAIT_KEYS,
 ]);
 
 export const PROLOGUE_SCENE_IMAGE_ASSETS: AssetEntry[] = [
@@ -1783,6 +1826,7 @@ const ARRAY_PLAINS_SCENE_VISUAL_KEYS = new Set<string>([
   VISUAL_REVAMP_KEYS.PROP_SCARECROW,
   VISUAL_REVAMP_KEYS.PROP_HAY_BALE,
   VISUAL_REVAMP_KEYS.PROP_WATERING_CAN,
+  ...ARRAY_PLAINS_PORTRAIT_KEYS,
 ]);
 
 export const ARRAY_PLAINS_SCENE_IMAGE_ASSETS: AssetEntry[] = [
@@ -1804,11 +1848,13 @@ const TWIN_RIVERS_SCENE_VISUAL_KEYS = new Set<string>([
   VISUAL_REVAMP_KEYS.PROP_WATER_BUOY,
   VISUAL_REVAMP_KEYS.PROP_SMALL_BOAT,
   VISUAL_REVAMP_KEYS.PROP_LILY_PAD_CLUSTER,
+  VISUAL_REVAMP_KEYS.VILLAGE_ELDER,
   VISUAL_REVAMP_KEYS.MIRROR_WALKER,
   VISUAL_REVAMP_KEYS.BRIDGE_KEEPER,
   VISUAL_REVAMP_KEYS.WINDOW_FISHER,
   VISUAL_REVAMP_KEYS.CURRENT_RIDER,
   VISUAL_REVAMP_KEYS.GLITCH,
+  ...TWIN_RIVERS_PORTRAIT_KEYS,
 ]);
 
 export const TWIN_RIVERS_SCENE_IMAGE_ASSETS: AssetEntry[] = [
@@ -1834,6 +1880,7 @@ const HASH_HIGHLANDS_SCENE_VISUAL_KEYS = new Set<string>([
   VISUAL_REVAMP_KEYS.PROP_PUZZLE_SHRINE,
   VISUAL_REVAMP_KEYS.PROP_BOSS_GATE_LOCKED,
   VISUAL_REVAMP_KEYS.PROP_BOSS_GATE_OPEN,
+  ...HASH_HIGHLANDS_PORTRAIT_KEYS,
 ]);
 
 export const HASH_HIGHLANDS_SCENE_IMAGE_ASSETS: AssetEntry[] =

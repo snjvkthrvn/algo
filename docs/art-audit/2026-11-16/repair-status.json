@@ -1,0 +1,1372 @@
+{
+  "updated_at": "2026-11-16T21:15:05.485Z",
+  "audit_status": "complete: 604 unique image reviews and verified reads",
+  "art_pass_status": "in_progress",
+  "implementation_engine": "agy gemini-4-hydrogen-xhigh, effort xhigh",
+  "prepared": 61,
+  "wired": 47,
+  "staged": 14,
+  "conflicts": 0,
+  "validation": {
+    "build": "passed for 47 wired replacements",
+    "unit_tests": "586 passed / 102 files for 47 wired replacements",
+    "browser": "23 captures across all 9 regions, no page errors for 47 wired replacements",
+    "new_native_exports": "all prepared PNG signatures and dimensions checked"
+  },
+  "remaining_raster_candidates": [
+    "public/assets/visual_revamp/objects/props/water_buoy.png",
+    "public/assets/visual_revamp/objects/props/field_sign.png",
+    "public/assets/visual_revamp/objects/props/boss_gate_locked.png",
+    "public/assets/visual_revamp/objects/props/boss_gate_open.png",
+    "public/assets/visual_revamp/props/twin_rivers/dock_node.png",
+    "public/assets/visual_revamp/grain_chamber/door_planks.png",
+    "public/assets/visual_revamp/prologue_chamber/gate_door.png",
+    "public/assets/visual_revamp/prologue_chamber/lever.png",
+    "public/assets/visual_revamp/prologue_chamber/scorch_decal.png",
+    "public/assets/visual_revamp/sorting_mill/backdrop.png"
+  ],
+  "remaining_raster_note": "Reconfirm live usage and approved-art decisions before generating. Not part of the prepared wiring batch.",
+  "records": [
+    {
+      "id": "full_portrait_professor_node",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/portraits/professor_node.png",
+      "target": "public/assets/visual_revamp/portraits/professor_node_v2.png",
+      "keys": [
+        "visual-revamp-portrait-professor-node"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-portrait-professor-node",
+          "path": "assets/visual_revamp/portraits/professor_node_v2.png"
+        }
+      ],
+      "dims": [
+        64,
+        64
+      ],
+      "kind": "portrait",
+      "frame_grid": null
+    },
+    {
+      "id": "full_portrait_glitch",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/portraits/glitch.png",
+      "target": "public/assets/visual_revamp/portraits/glitch_v2.png",
+      "keys": [
+        "visual-revamp-portrait-glitch"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-portrait-glitch",
+          "path": "assets/visual_revamp/portraits/glitch_v2.png"
+        }
+      ],
+      "dims": [
+        64,
+        64
+      ],
+      "kind": "portrait",
+      "frame_grid": null
+    },
+    {
+      "id": "full_portrait_console_keeper",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/portraits/console_keeper.png",
+      "target": "public/assets/visual_revamp/portraits/console_keeper_v2.png",
+      "keys": [
+        "visual-revamp-portrait-console-keeper"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-portrait-console-keeper",
+          "path": "assets/visual_revamp/portraits/console_keeper_v2.png"
+        }
+      ],
+      "dims": [
+        64,
+        64
+      ],
+      "kind": "portrait",
+      "frame_grid": null
+    },
+    {
+      "id": "full_portrait_rune_keeper",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/portraits/rune_keeper.png",
+      "target": "public/assets/visual_revamp/portraits/rune_keeper_v2.png",
+      "keys": [
+        "visual-revamp-portrait-rune-keeper"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-portrait-rune-keeper",
+          "path": "assets/visual_revamp/portraits/rune_keeper_v2.png"
+        }
+      ],
+      "dims": [
+        64,
+        64
+      ],
+      "kind": "portrait",
+      "frame_grid": null
+    },
+    {
+      "id": "full_character_glitch",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/characters/glitch_idle_v1.png",
+      "target": "public/assets/visual_revamp/characters/glitch_idle_v2.png",
+      "keys": [
+        "visual-revamp-glitch"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-glitch",
+          "path": "assets/visual_revamp/characters/glitch_idle_v2.png"
+        }
+      ],
+      "dims": [
+        768,
+        128
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_character_village_elder",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/characters/village_elder.png",
+      "target": "public/assets/visual_revamp/characters/village_elder_v3.png",
+      "keys": [
+        "visual-revamp-village-elder"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-village-elder",
+          "path": "assets/visual_revamp/characters/village_elder_v3.png"
+        }
+      ],
+      "dims": [
+        48,
+        48
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_building_silo",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/props/ap_landmark_silo_v1.png",
+      "target": "public/assets/visual_revamp/props/ap_landmark_silo_v2.png",
+      "keys": [
+        "ap-landmark-silo"
+      ],
+      "current": [
+        {
+          "key": "ap-landmark-silo",
+          "path": "assets/visual_revamp/props/ap_landmark_silo_v2.png"
+        }
+      ],
+      "dims": [
+        256,
+        352
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_building_barn",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/props/ap_landmark_barn_v1.png",
+      "target": "public/assets/visual_revamp/props/ap_landmark_barn_v2.png",
+      "keys": [
+        "ap-landmark-barn"
+      ],
+      "current": [
+        {
+          "key": "ap-landmark-barn",
+          "path": "assets/visual_revamp/props/ap_landmark_barn_v2.png"
+        }
+      ],
+      "dims": [
+        320,
+        256
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_building_shed",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/props/ap_landmark_shed_v1.png",
+      "target": "public/assets/visual_revamp/props/ap_landmark_shed_v2.png",
+      "keys": [
+        "ap-landmark-shed"
+      ],
+      "current": [
+        {
+          "key": "ap-landmark-shed",
+          "path": "assets/visual_revamp/props/ap_landmark_shed_v2.png"
+        }
+      ],
+      "dims": [
+        320,
+        224
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_body_professor_node",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/characters/professor_node.png",
+      "target": "public/assets/visual_revamp/characters/professor_node_v3.png",
+      "keys": [
+        "visual-revamp-professor-node"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-professor-node",
+          "path": "assets/visual_revamp/characters/professor_node_v3.png"
+        }
+      ],
+      "dims": [
+        121,
+        229
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_body_rune_keeper",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/characters/rune_keeper.png",
+      "target": "public/assets/visual_revamp/characters/rune_keeper_v3.png",
+      "keys": [
+        "visual-revamp-rune-keeper"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-rune-keeper",
+          "path": "assets/visual_revamp/characters/rune_keeper_v3.png"
+        }
+      ],
+      "dims": [
+        149,
+        221
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_body_console_keeper",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/characters/console_keeper.png",
+      "target": "public/assets/visual_revamp/characters/console_keeper_v4.png",
+      "keys": [
+        "visual-revamp-console-keeper"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-console-keeper",
+          "path": "assets/visual_revamp/characters/console_keeper_v4.png"
+        }
+      ],
+      "dims": [
+        152,
+        178
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_body_hash_keeper",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/characters/hash_keeper_v1.png",
+      "target": "public/assets/visual_revamp/characters/hash_keeper_v3.png",
+      "keys": [
+        "visual-revamp-hash-keeper"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-hash-keeper",
+          "path": "assets/visual_revamp/characters/hash_keeper_v3.png"
+        }
+      ],
+      "dims": [
+        256,
+        256
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_prop_hay_bale",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/props/array_plains/hay_bale.png",
+      "target": "public/assets/visual_revamp/props/array_plains/hay_bale_v2.png",
+      "keys": [
+        "visual-revamp-prop-hay-bale"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-prop-hay-bale",
+          "path": "assets/visual_revamp/props/array_plains/hay_bale_v2.png"
+        }
+      ],
+      "dims": [
+        48,
+        32
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_prop_scarecrow",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/props/array_plains/scarecrow.png",
+      "target": "public/assets/visual_revamp/props/array_plains/scarecrow_v2.png",
+      "keys": [
+        "visual-revamp-prop-scarecrow"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-prop-scarecrow",
+          "path": "assets/visual_revamp/props/array_plains/scarecrow_v2.png"
+        }
+      ],
+      "dims": [
+        40,
+        64
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_prop_watering_can",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/props/array_plains/watering_can.png",
+      "target": "public/assets/visual_revamp/props/array_plains/watering_can_v2.png",
+      "keys": [
+        "visual-revamp-prop-watering-can"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-prop-watering-can",
+          "path": "assets/visual_revamp/props/array_plains/watering_can_v2.png"
+        }
+      ],
+      "dims": [
+        28,
+        28
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_prop_small_boat",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/props/twin_rivers/small_boat.png",
+      "target": "public/assets/visual_revamp/props/twin_rivers/small_boat_v2.png",
+      "keys": [
+        "visual-revamp-prop-small-boat"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-prop-small-boat",
+          "path": "assets/visual_revamp/props/twin_rivers/small_boat_v2.png"
+        }
+      ],
+      "dims": [
+        56,
+        32
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_prop_floating_orb",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/props/prologue/floating_orb.png",
+      "target": "public/assets/visual_revamp/props/prologue/floating_orb_v2.png",
+      "keys": [
+        "visual-revamp-prop-floating-orb"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-prop-floating-orb",
+          "path": "assets/visual_revamp/props/prologue/floating_orb_v2.png"
+        }
+      ],
+      "dims": [
+        32,
+        32
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_prop_rune_totem",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/props/prologue/rune_totem.png",
+      "target": "public/assets/visual_revamp/props/prologue/rune_totem_v2.png",
+      "keys": [
+        "visual-revamp-prop-rune-totem"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-prop-rune-totem",
+          "path": "assets/visual_revamp/props/prologue/rune_totem_v2.png"
+        }
+      ],
+      "dims": [
+        40,
+        80
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_prop_energy_beam",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/props/prologue/energy_beam.png",
+      "target": "public/assets/visual_revamp/props/prologue/energy_beam_v2.png",
+      "keys": [
+        "visual-revamp-prop-energy-beam"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-prop-energy-beam",
+          "path": "assets/visual_revamp/props/prologue/energy_beam_v2.png"
+        }
+      ],
+      "dims": [
+        8,
+        96
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_room_core_echo_chamber",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/puzzles/core_echo_chamber_backdrop_v1.png",
+      "target": "public/assets/visual_revamp/puzzles/core_echo_chamber_backdrop_v2.png",
+      "keys": [
+        "visual-revamp-puzzle-core-echo-chamber-bg"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-puzzle-core-echo-chamber-bg",
+          "path": "assets/visual_revamp/puzzles/core_echo_chamber_backdrop_v2.png"
+        }
+      ],
+      "dims": [
+        640,
+        360
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_room_core_weighted_staircase",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/puzzles/core_weighted_staircase_backdrop_v1.png",
+      "target": "public/assets/visual_revamp/puzzles/core_weighted_staircase_backdrop_v2.png",
+      "keys": [
+        "visual-revamp-puzzle-core-weighted-staircase-bg"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-puzzle-core-weighted-staircase-bg",
+          "path": "assets/visual_revamp/puzzles/core_weighted_staircase_backdrop_v2.png"
+        }
+      ],
+      "dims": [
+        640,
+        360
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_room_core_hall_of_patterns",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/puzzles/core_hall_of_patterns_backdrop_v1.png",
+      "target": "public/assets/visual_revamp/puzzles/core_hall_of_patterns_backdrop_v2.png",
+      "keys": [
+        "visual-revamp-puzzle-core-hall-of-patterns-bg"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-puzzle-core-hall-of-patterns-bg",
+          "path": "assets/visual_revamp/puzzles/core_hall_of_patterns_backdrop_v2.png"
+        }
+      ],
+      "dims": [
+        640,
+        360
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_room_core_protocol_omega",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/puzzles/core_protocol_omega_backdrop_v1.png",
+      "target": "public/assets/visual_revamp/puzzles/core_protocol_omega_backdrop_v2.png",
+      "keys": [
+        "visual-revamp-puzzle-core-protocol-omega-bg"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-puzzle-core-protocol-omega-bg",
+          "path": "assets/visual_revamp/puzzles/core_protocol_omega_backdrop_v2.png"
+        }
+      ],
+      "dims": [
+        640,
+        360
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_room_graph_bridge_map",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/puzzles/graph_bridge_map_backdrop_v1.png",
+      "target": "public/assets/visual_revamp/puzzles/graph_bridge_map_backdrop_v2.png",
+      "keys": [
+        "visual-revamp-puzzle-graph-bridge-map-bg"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-puzzle-graph-bridge-map-bg",
+          "path": "assets/visual_revamp/puzzles/graph_bridge_map_backdrop_v2.png"
+        }
+      ],
+      "dims": [
+        640,
+        360
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_room_graph_courier_dilemma",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/puzzles/graph_courier_dilemma_backdrop_v1.png",
+      "target": "public/assets/visual_revamp/puzzles/graph_courier_dilemma_backdrop_v2.png",
+      "keys": [
+        "visual-revamp-puzzle-graph-courier-dilemma-bg"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-puzzle-graph-courier-dilemma-bg",
+          "path": "assets/visual_revamp/puzzles/graph_courier_dilemma_backdrop_v2.png"
+        }
+      ],
+      "dims": [
+        640,
+        360
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_room_graph_cycle_bazaar",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/puzzles/graph_cycle_bazaar_backdrop_v1.png",
+      "target": "public/assets/visual_revamp/puzzles/graph_cycle_bazaar_backdrop_v2.png",
+      "keys": [
+        "visual-revamp-puzzle-graph-cycle-bazaar-bg"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-puzzle-graph-cycle-bazaar-bg",
+          "path": "assets/visual_revamp/puzzles/graph_cycle_bazaar_backdrop_v2.png"
+        }
+      ],
+      "dims": [
+        640,
+        360
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_room_graph_island_census",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/puzzles/graph_island_census_backdrop_v1.png",
+      "target": "public/assets/visual_revamp/puzzles/graph_island_census_backdrop_v2.png",
+      "keys": [
+        "visual-revamp-puzzle-graph-island-census-bg"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-puzzle-graph-island-census-bg",
+          "path": "assets/visual_revamp/puzzles/graph_island_census_backdrop_v2.png"
+        }
+      ],
+      "dims": [
+        640,
+        360
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_sheet_rune_crystal",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/props/prologue/rune_crystal.png",
+      "target": "public/assets/visual_revamp/props/prologue/rune_crystal_v2.png",
+      "keys": [
+        "visual-revamp-prop-rune-crystal"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-prop-rune-crystal",
+          "path": "assets/visual_revamp/props/prologue/rune_crystal_v2.png"
+        }
+      ],
+      "dims": [
+        192,
+        48
+      ],
+      "kind": "atlas",
+      "frame_grid": {
+        "source_columns": 2,
+        "source_rows": 2,
+        "target_columns": 4,
+        "target_rows": 1,
+        "frame_count": 4
+      }
+    },
+    {
+      "id": "full_sheet_chicken",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/grain_chamber/chicken.png",
+      "target": "public/assets/visual_revamp/grain_chamber/chicken_v2.png",
+      "keys": [
+        "grain-chamber-chicken"
+      ],
+      "current": [
+        {
+          "key": "grain-chamber-chicken",
+          "path": "assets/visual_revamp/grain_chamber/chicken_v2.png"
+        }
+      ],
+      "dims": [
+        96,
+        24
+      ],
+      "kind": "atlas",
+      "frame_grid": {
+        "source_columns": 2,
+        "source_rows": 2,
+        "target_columns": 4,
+        "target_rows": 1,
+        "frame_count": 4
+      }
+    },
+    {
+      "id": "full_sheet_grain_decals",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/grain_chamber/grain_decals.png",
+      "target": "public/assets/visual_revamp/grain_chamber/grain_decals_v2.png",
+      "keys": [
+        "grain-chamber-grain-decals"
+      ],
+      "current": [
+        {
+          "key": "grain-chamber-grain-decals",
+          "path": "assets/visual_revamp/grain_chamber/grain_decals_v2.png"
+        }
+      ],
+      "dims": [
+        64,
+        16
+      ],
+      "kind": "atlas",
+      "frame_grid": {
+        "source_columns": 2,
+        "source_rows": 2,
+        "target_columns": 4,
+        "target_rows": 1,
+        "frame_count": 4
+      }
+    },
+    {
+      "id": "full_sheet_chips",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/pairing_grounds/chips.png",
+      "target": "public/assets/visual_revamp/pairing_grounds/chips_v2.png",
+      "keys": [
+        "pairing-grounds-chips"
+      ],
+      "current": [
+        {
+          "key": "pairing-grounds-chips",
+          "path": "assets/visual_revamp/pairing_grounds/chips_v2.png"
+        }
+      ],
+      "dims": [
+        64,
+        16
+      ],
+      "kind": "atlas",
+      "frame_grid": {
+        "source_columns": 2,
+        "source_rows": 2,
+        "target_columns": 4,
+        "target_rows": 1,
+        "frame_count": 4
+      }
+    },
+    {
+      "id": "full_portal_field",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/objects/portals/field.png",
+      "target": "public/assets/visual_revamp/objects/portals/field_v3.png",
+      "keys": [
+        "visual-revamp-portal-field"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-portal-field",
+          "path": "assets/visual_revamp/objects/portals/field_v3.png"
+        }
+      ],
+      "dims": [
+        250,
+        357
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_portal_mountain",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/objects/portals/mountain.png",
+      "target": "public/assets/visual_revamp/objects/portals/mountain_v3.png",
+      "keys": [
+        "visual-revamp-portal-mountain"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-portal-mountain",
+          "path": "assets/visual_revamp/objects/portals/mountain_v3.png"
+        }
+      ],
+      "dims": [
+        255,
+        377
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_portal_water",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/objects/portals/water.png",
+      "target": "public/assets/visual_revamp/objects/portals/water_v3.png",
+      "keys": [
+        "visual-revamp-portal-water"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-portal-water",
+          "path": "assets/visual_revamp/objects/portals/water_v3.png"
+        }
+      ],
+      "dims": [
+        264,
+        354
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_portal_canal",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/objects/portals/canal.png",
+      "target": "public/assets/visual_revamp/objects/portals/canal_v3.png",
+      "keys": [
+        "visual-revamp-portal-canal"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-portal-canal",
+          "path": "assets/visual_revamp/objects/portals/canal_v3.png"
+        }
+      ],
+      "dims": [
+        255,
+        379
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_portal_forest",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/objects/portals/forest.png",
+      "target": "public/assets/visual_revamp/objects/portals/forest_v3.png",
+      "keys": [
+        "visual-revamp-portal-forest"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-portal-forest",
+          "path": "assets/visual_revamp/objects/portals/forest_v3.png"
+        }
+      ],
+      "dims": [
+        243,
+        374
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_portal_graph",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/objects/portals/graph.png",
+      "target": "public/assets/visual_revamp/objects/portals/graph_v3.png",
+      "keys": [
+        "visual-revamp-portal-graph"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-portal-graph",
+          "path": "assets/visual_revamp/objects/portals/graph_v3.png"
+        }
+      ],
+      "dims": [
+        256,
+        365
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_portal_core",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/objects/portals/core.png",
+      "target": "public/assets/visual_revamp/objects/portals/core_v3.png",
+      "keys": [
+        "visual-revamp-portal-core"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-portal-core",
+          "path": "assets/visual_revamp/objects/portals/core_v3.png"
+        }
+      ],
+      "dims": [
+        238,
+        356
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_object_array_marker",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/objects/props/array_marker.png",
+      "target": "public/assets/visual_revamp/objects/props/array_marker_v3.png",
+      "keys": [
+        "visual-revamp-prop-array-marker"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-prop-array-marker",
+          "path": "assets/visual_revamp/objects/props/array_marker_v3.png"
+        }
+      ],
+      "dims": [
+        216,
+        346
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_object_puzzle_shrine",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/objects/props/puzzle_shrine.png",
+      "target": "public/assets/visual_revamp/objects/props/puzzle_shrine_v3.png",
+      "keys": [
+        "visual-revamp-prop-puzzle-shrine"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-prop-puzzle-shrine",
+          "path": "assets/visual_revamp/objects/props/puzzle_shrine_v3.png"
+        }
+      ],
+      "dims": [
+        265,
+        377
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_object_save_obelisk",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/objects/props/save_obelisk.png",
+      "target": "public/assets/visual_revamp/objects/props/save_obelisk_v3.png",
+      "keys": [
+        "visual-revamp-prop-save-obelisk"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-prop-save-obelisk",
+          "path": "assets/visual_revamp/objects/props/save_obelisk_v3.png"
+        }
+      ],
+      "dims": [
+        194,
+        391
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_object_core_terminal",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/objects/props/core_terminal.png",
+      "target": "public/assets/visual_revamp/objects/props/core_terminal_v3.png",
+      "keys": [
+        "visual-revamp-prop-core-terminal"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-prop-core-terminal",
+          "path": "assets/visual_revamp/objects/props/core_terminal_v3.png"
+        }
+      ],
+      "dims": [
+        177,
+        304
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_room_core_grand_archive",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/puzzles/core_grand_archive_backdrop_v1.png",
+      "target": "public/assets/visual_revamp/puzzles/core_grand_archive_backdrop_v2.png",
+      "keys": [
+        "visual-revamp-puzzle-core-grand-archive-bg"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-puzzle-core-grand-archive-bg",
+          "path": "assets/visual_revamp/puzzles/core_grand_archive_backdrop_v2.png"
+        }
+      ],
+      "dims": [
+        640,
+        360
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_room_hash_frequency_forge",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/puzzles/hash_frequency_forge_backdrop_v1.png",
+      "target": "public/assets/visual_revamp/puzzles/hash_frequency_forge_backdrop_v2.png",
+      "keys": [
+        "visual-revamp-puzzle-hash-frequency-forge-bg"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-puzzle-hash-frequency-forge-bg",
+          "path": "assets/visual_revamp/puzzles/hash_frequency_forge_backdrop_v2.png"
+        }
+      ],
+      "dims": [
+        640,
+        360
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_room_hash_nameplate_gates",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/puzzles/hash_nameplate_gates_backdrop_v1.png",
+      "target": "public/assets/visual_revamp/puzzles/hash_nameplate_gates_backdrop_v2.png",
+      "keys": [
+        "visual-revamp-puzzle-hash-nameplate-gates-bg"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-puzzle-hash-nameplate-gates-bg",
+          "path": "assets/visual_revamp/puzzles/hash_nameplate_gates_backdrop_v2.png"
+        }
+      ],
+      "dims": [
+        640,
+        360
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_room_queue_priority_dock",
+      "state": "WIRED",
+      "original": "public/assets/visual_revamp/puzzles/queue_priority_dock_backdrop_v1.png",
+      "target": "public/assets/visual_revamp/puzzles/queue_priority_dock_backdrop_v2.png",
+      "keys": [
+        "visual-revamp-puzzle-queue-priority-dock-bg"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-puzzle-queue-priority-dock-bg",
+          "path": "assets/visual_revamp/puzzles/queue_priority_dock_backdrop_v2.png"
+        }
+      ],
+      "dims": [
+        640,
+        360
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_kit_cart",
+      "state": "STAGED",
+      "original": "public/assets/visual_revamp/grain_chamber/cart.png",
+      "target": "public/assets/visual_revamp/grain_chamber/cart_v2.png",
+      "keys": [
+        "grain-chamber-cart"
+      ],
+      "current": [
+        {
+          "key": "grain-chamber-cart",
+          "path": "assets/visual_revamp/grain_chamber/cart.png"
+        }
+      ],
+      "dims": [
+        120,
+        120
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_kit_bin",
+      "state": "STAGED",
+      "original": "public/assets/visual_revamp/sorting_mill/bin.png",
+      "target": "public/assets/visual_revamp/sorting_mill/bin_v2.png",
+      "keys": [
+        "sorting-mill-bin"
+      ],
+      "current": [
+        {
+          "key": "sorting-mill-bin",
+          "path": "assets/visual_revamp/sorting_mill/bin.png"
+        }
+      ],
+      "dims": [
+        80,
+        80
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_kit_crate",
+      "state": "STAGED",
+      "original": "public/assets/visual_revamp/grain_chamber/crate.png",
+      "target": "public/assets/visual_revamp/grain_chamber/crate_v2.png",
+      "keys": [
+        "grain-chamber-crate"
+      ],
+      "current": [
+        {
+          "key": "grain-chamber-crate",
+          "path": "assets/visual_revamp/grain_chamber/crate.png"
+        }
+      ],
+      "dims": [
+        64,
+        64
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_prop_lily_pad_cluster",
+      "state": "STAGED",
+      "original": "public/assets/visual_revamp/props/twin_rivers/lily_pad_cluster.png",
+      "target": "public/assets/visual_revamp/props/twin_rivers/lily_pad_cluster_v2.png",
+      "keys": [
+        "visual-revamp-prop-lily-pad-cluster"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-prop-lily-pad-cluster",
+          "path": "assets/visual_revamp/props/twin_rivers/lily_pad_cluster.png"
+        }
+      ],
+      "dims": [
+        64,
+        24
+      ],
+      "kind": "sprite",
+      "frame_grid": null
+    },
+    {
+      "id": "full_kit_basket",
+      "state": "STAGED",
+      "original": "public/assets/visual_revamp/basket_cellar/basket.png",
+      "target": "public/assets/visual_revamp/basket_cellar/basket_v2.png",
+      "keys": [
+        "basket-cellar-basket"
+      ],
+      "current": [
+        {
+          "key": "basket-cellar-basket",
+          "path": "assets/visual_revamp/basket_cellar/basket.png"
+        }
+      ],
+      "dims": [
+        72,
+        72
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_kit_basket_open",
+      "state": "STAGED",
+      "original": "public/assets/visual_revamp/basket_cellar/basket_open.png",
+      "target": "public/assets/visual_revamp/basket_cellar/basket_open_v2.png",
+      "keys": [
+        "basket-cellar-basket-open"
+      ],
+      "current": [
+        {
+          "key": "basket-cellar-basket-open",
+          "path": "assets/visual_revamp/basket_cellar/basket_open.png"
+        }
+      ],
+      "dims": [
+        72,
+        72
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_room_tree_bent_bough",
+      "state": "STAGED",
+      "original": "public/assets/visual_revamp/puzzles/tree_bent_bough_backdrop_v1.png",
+      "target": "public/assets/visual_revamp/puzzles/tree_bent_bough_backdrop_v2.png",
+      "keys": [
+        "visual-revamp-puzzle-tree-bent-bough-bg"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-puzzle-tree-bent-bough-bg",
+          "path": "assets/visual_revamp/puzzles/tree_bent_bough_backdrop_v1.png"
+        }
+      ],
+      "dims": [
+        640,
+        360
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_room_tree_sorted_grove",
+      "state": "STAGED",
+      "original": "public/assets/visual_revamp/puzzles/tree_sorted_grove_backdrop_v1.png",
+      "target": "public/assets/visual_revamp/puzzles/tree_sorted_grove_backdrop_v2.png",
+      "keys": [
+        "visual-revamp-puzzle-tree-sorted-grove-bg"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-puzzle-tree-sorted-grove-bg",
+          "path": "assets/visual_revamp/puzzles/tree_sorted_grove_backdrop_v1.png"
+        }
+      ],
+      "dims": [
+        640,
+        360
+      ],
+      "kind": "atlas",
+      "frame_grid": null
+    },
+    {
+      "id": "full_sheet_debris",
+      "state": "STAGED",
+      "original": "public/assets/visual_revamp/mirror_crossing/debris.png",
+      "target": "public/assets/visual_revamp/mirror_crossing/debris_v2.png",
+      "keys": [
+        "mirror-crossing-debris"
+      ],
+      "current": [
+        {
+          "key": "mirror-crossing-debris",
+          "path": "assets/visual_revamp/mirror_crossing/debris.png"
+        }
+      ],
+      "dims": [
+        64,
+        16
+      ],
+      "kind": "atlas",
+      "frame_grid": {
+        "source_columns": 2,
+        "source_rows": 2,
+        "target_columns": 4,
+        "target_rows": 1,
+        "frame_count": 4
+      }
+    },
+    {
+      "id": "full_sheet_bruise",
+      "state": "STAGED",
+      "original": "public/assets/visual_revamp/sorting_mill/bruise.png",
+      "target": "public/assets/visual_revamp/sorting_mill/bruise_v2.png",
+      "keys": [
+        "sorting-mill-bruise"
+      ],
+      "current": [
+        {
+          "key": "sorting-mill-bruise",
+          "path": "assets/visual_revamp/sorting_mill/bruise.png"
+        }
+      ],
+      "dims": [
+        64,
+        16
+      ],
+      "kind": "atlas",
+      "frame_grid": {
+        "source_columns": 2,
+        "source_rows": 2,
+        "target_columns": 4,
+        "target_rows": 1,
+        "frame_count": 4
+      }
+    },
+    {
+      "id": "full_sheet_companions",
+      "state": "STAGED",
+      "original": "public/assets/prologue_sheets/characters/companion_sheet.png",
+      "target": "public/assets/prologue_sheets/characters/companion_sheet_v2.png",
+      "keys": [
+        "prologue-sheet-companions"
+      ],
+      "current": [
+        {
+          "key": "prologue-sheet-companions",
+          "path": "assets/prologue_sheets/characters/companion_sheet.png"
+        }
+      ],
+      "dims": [
+        1024,
+        1024
+      ],
+      "kind": "atlas",
+      "frame_grid": {
+        "source_columns": 4,
+        "source_rows": 4,
+        "target_columns": 4,
+        "target_rows": 4,
+        "frame_count": 16
+      }
+    },
+    {
+      "id": "full_sheet_crack_decals",
+      "state": "STAGED",
+      "original": "public/assets/visual_revamp/prologue_chamber/crack_decals.png",
+      "target": "public/assets/visual_revamp/prologue_chamber/crack_decals_v2.png",
+      "keys": [
+        "prologue-chamber-crack-decals"
+      ],
+      "current": [
+        {
+          "key": "prologue-chamber-crack-decals",
+          "path": "assets/visual_revamp/prologue_chamber/crack_decals.png"
+        }
+      ],
+      "dims": [
+        96,
+        32
+      ],
+      "kind": "atlas",
+      "frame_grid": {
+        "source_columns": 2,
+        "source_rows": 2,
+        "target_columns": 3,
+        "target_rows": 1,
+        "frame_count": 3
+      }
+    },
+    {
+      "id": "full_sheet_dragonfly",
+      "state": "STAGED",
+      "original": "public/assets/visual_revamp/props/twin_rivers/dragonfly.png",
+      "target": "public/assets/visual_revamp/props/twin_rivers/dragonfly_v2.png",
+      "keys": [
+        "visual-revamp-prop-dragonfly"
+      ],
+      "current": [
+        {
+          "key": "visual-revamp-prop-dragonfly",
+          "path": "assets/visual_revamp/props/twin_rivers/dragonfly.png"
+        }
+      ],
+      "dims": [
+        144,
+        16
+      ],
+      "kind": "atlas",
+      "frame_grid": {
+        "source_columns": 3,
+        "source_rows": 2,
+        "target_columns": 6,
+        "target_rows": 1,
+        "frame_count": 6
+      }
+    },
+    {
+      "id": "full_sheet_crops",
+      "state": "STAGED",
+      "original": "public/assets/visual_revamp/sorting_mill/crops.png",
+      "target": "public/assets/visual_revamp/sorting_mill/crops_v2.png",
+      "keys": [
+        "sorting-mill-crops"
+      ],
+      "current": [
+        {
+          "key": "sorting-mill-crops",
+          "path": "assets/visual_revamp/sorting_mill/crops.png"
+        }
+      ],
+      "dims": [
+        192,
+        24
+      ],
+      "kind": "atlas",
+      "frame_grid": {
+        "source_columns": 4,
+        "source_rows": 2,
+        "target_columns": 8,
+        "target_rows": 1,
+        "frame_count": 8
+      }
+    }
+  ]
+}

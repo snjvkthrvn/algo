@@ -7,6 +7,7 @@
 import { COLORS, COLOR_HEX, FONTS, SCENE_KEYS } from '../../config/constants';
 import {
   getImageAssetPath,
+  getPuzzlePortraitKeys,
   getSpriteAssetEntry,
   GRAIN_CHAMBER_KEYS,
   PROLOGUE_REWORK_KEYS,
@@ -22,6 +23,7 @@ import { TransitionManager } from '../../core/TransitionManager';
 import { JuiceSystem } from '../../systems/JuiceSystem';
 import { a11yManager } from '../../core/A11yManager';
 import { playNameItBeat, showCodexWhisper } from '../../ui/NameItBeat';
+import { getPortraitKeyForSpeaker } from '../../ui/DialogueBox';
 import { getNameItBeat } from '../../data/dialogue/name_it_beats';
 import { PARCHMENT_PUZZLE_THEME, type PuzzleTheme } from './puzzleTheme';
 import { RegionBackdrop, type RegionBackdropId, type RegionBackdropOptions } from '../../ui/RegionBackdrop';
@@ -105,24 +107,35 @@ export abstract class BasePuzzleScene extends Phaser.Scene {
   }
 
   preload(): void {
-    const imageKeys = [
-      this.getPuzzleBackdropKey(),
-      VISUAL_REVAMP_KEYS.PUZZLE_FRAME,
-      PROLOGUE_REWORK_KEYS.PUZZLE_CHAMBER_FRAME,
-      // Diegetic lesson-card backgrounds (NineSlice). Loaded for every puzzle
-      // so showLessonCard() can render the region-themed in-world card.
-      VISUAL_REVAMP_KEYS.LESSON_CARD_AP,
-      VISUAL_REVAMP_KEYS.LESSON_CARD_TR,
-      // ChamberShell dressing — every chamber room seals its doors and hangs
-      // a par plaque; without these queued here, rooms other than P1_1 fell
-      // back to blank navy rectangles (2026-07 audit P0).
-      GRAIN_CHAMBER_KEYS.DOOR_PLANKS,
-      GRAIN_CHAMBER_KEYS.PAR_PLAQUE,
-      TWIN_RIVERS_CHAMBER_KEYS.PAR_PLAQUE,
-      // CrateLane is shared beyond P1_1 (Boss_Shuffler's Bubble Storm) —
-      // without the sheet the lane texture-guards down to flat brown rects.
-      GRAIN_CHAMBER_KEYS.CRATE_SHEET,
-    ].filter((key): key is string => Boolean(key));
+    const beatSpeaker = getNameItBeat(this.puzzleId)?.speaker;
+    const beatPortraitKey = beatSpeaker ? getPortraitKeyForSpeaker(beatSpeaker) : null;
+
+    const imageKeys = Array.from(
+      new Set(
+        [
+          this.getPuzzleBackdropKey(),
+          VISUAL_REVAMP_KEYS.PUZZLE_FRAME,
+          PROLOGUE_REWORK_KEYS.PUZZLE_CHAMBER_FRAME,
+          // Diegetic lesson-card backgrounds (NineSlice). Loaded for every puzzle
+          // so showLessonCard() can render the region-themed in-world card.
+          VISUAL_REVAMP_KEYS.LESSON_CARD_AP,
+          VISUAL_REVAMP_KEYS.LESSON_CARD_TR,
+          // ChamberShell dressing — every chamber room seals its doors and hangs
+          // a par plaque; without these queued here, rooms other than P1_1 fell
+          // back to blank navy rectangles (2026-07 audit P0).
+          GRAIN_CHAMBER_KEYS.DOOR_PLANKS,
+          GRAIN_CHAMBER_KEYS.PAR_PLAQUE,
+          TWIN_RIVERS_CHAMBER_KEYS.PAR_PLAQUE,
+          // CrateLane is shared beyond P1_1 (Boss_Shuffler's Bubble Storm) —
+          // without the sheet the lane texture-guards down to flat brown rects.
+          GRAIN_CHAMBER_KEYS.CRATE_SHEET,
+          // Per-region / beat portraits so NameItBeat & DialogueBox render
+          // faces even when a puzzle room is entered directly.
+          beatPortraitKey,
+          ...getPuzzlePortraitKeys(this.puzzleId),
+        ].filter((key): key is string => Boolean(key)),
+      ),
+    );
 
     for (const key of imageKeys) {
       const path = getImageAssetPath(key);

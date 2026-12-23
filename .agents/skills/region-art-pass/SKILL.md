@@ -6,7 +6,7 @@ description: |
   reference-anchored prompts, wires the new assets into the manifest, and verifies build + tests
   green. Use when a region needs visual production polish, when the user asks to "audit the art" or
   "make the region production-ready", or when adding a new region whose art needs to cohere with
-  the existing visual language. Delegates wide reads + image-batch critique to Gemini; delegates
+  the existing visual language. Delegates wide reads + image-batch critique to agy; delegates
   generation + auto-wiring to codex exec.
 when_to_use: |
   - User asks to make a region "production-ready", "marketing-grade", or "screenshot-worthy"
@@ -20,11 +20,11 @@ when_to_use: |
 This skill captures the workflow used to take the first three Algorithmia regions (Prologue, Array Plains, Twin Rivers) to a marketing-grade visual production bar. It's designed to be repeatable for later regions (Hash Highlands, Stack Spires, Queue Canals, Tree Canopy, Graph Nexus, Core).
 
 **Tools used heavily:**
-- `gemini --skip-trust -m gemini-3.1-pro-preview` — text surveys + multimodal image critique (1M context, multimodal vision)
+- `agy -p "<prompt>" --model gemini-4-hydrogen-xhigh --effort xhigh --mode plan` — read-only text surveys + multimodal image critique (`--mode plan` keeps audits read-only). agy's `read_file` tool loads PNG/JPG files as images (verified 2026-11-15), which is what makes the batch visual audit work.
 - `codex exec --skip-git-repo-check --sandbox workspace-write --cd <project>` — image generation via imagegen skill, plus auto-wiring of `assets.ts` and tests
 
 **Tools used sparingly:**
-- `Read` tool — only when about to Edit a specific file, never for image batch viewing (Gemini multimodal is faster)
+- `Read` tool — only when about to Edit a specific file, never for image batch viewing (agy multimodal is faster)
 
 ---
 
@@ -46,12 +46,12 @@ Then view representative screenshots IN-CONTEXT via `Read` tool. Critical ones t
 
 **The screenshot is the source of truth, not the isolated asset.** If a region's puzzle looks bad in-context but the backdrop asset looks good in isolation, the problem is in the SCENE RENDERING CODE (e.g., `RegionBackdrop.ts`), not the asset. Don't regenerate art when code is the bug.
 
-## Phase 1 — Inventory (Gemini text survey)
+## Phase 1 — Inventory (agy text survey)
 
-Dispatch ONE Gemini call surveying `src/config/assets.ts` to catalog every art asset for the target region(s).
+Dispatch ONE agy call surveying `src/config/assets.ts` to catalog every art asset for the target region(s).
 
 ```bash
-gemini --skip-trust -m gemini-3.1-pro-preview -p "@src/config/assets.ts
+agy -p "Read src/config/assets.ts with your tools.
 
 Structured inventory of all art assets for [REGION_NAME]. Organize by:
 - CHARACTERS (player, NPCs, antagonists, companions)
@@ -71,19 +71,22 @@ Flag:
 - ORPHANS (registered but unreferenced)
 - MISSING (obvious gaps — NPCs without sprites, regions without tilesets)
 - LEGACY (deprecated paths)
-" 2>&1 | tee .tmp/audit_phase1_inventory.txt
+" --model gemini-4-hydrogen-xhigh --effort xhigh --mode plan 2>&1 | tee .tmp/audit_phase1_inventory.txt
 ```
 
 **Why Phase 1 matters:** identifies GAPS (missing NPC sprites) and DUPLICATES (legacy vs current keys) before regen. The skill's later phases reference this inventory.
 
 ---
 
-## Phase 2 — Multimodal Visual Audit (Gemini batch image critique)
+## Phase 2 — Multimodal Visual Audit (agy batch image critique)
 
-**This is the load-bearing phase.** Pass every PNG path for the region in a single Gemini call. Gemini 3.1 Pro is multimodal — it can view dozens of images at once and produce cross-asset critique. Do NOT view images individually via Read tool first; that wastes wall time and context.
+**This is the load-bearing phase.** List every PNG path for the region in a single agy call and tell agy to read them with its tools — it can view dozens of images at once and produce cross-asset critique. Do NOT view images individually via Read tool first; that wastes wall time and context.
 
 ```bash
-gemini --skip-trust -m gemini-3.1-pro-preview -p "@public/assets/visual_revamp/characters/asset1.png @public/assets/visual_revamp/regions/asset2.png [...30-60 paths...]
+agy -p "Read all of the following asset images with your tools:
+- public/assets/visual_revamp/characters/asset1.png
+- public/assets/visual_revamp/regions/asset2.png
+[...30-60 paths...]
 
 BRUTALLY CRITICAL VISUAL AUDIT. Standard: top-tier indie pixel art (Stardew Valley, Hollow Knight, Hyper Light Drifter, Sea of Stars, Octopath Traveler). Score harshly. Don't be generous.
 
@@ -105,10 +108,10 @@ C. SURPRISES — unexpectedly GOOD assets to use as STYLE TARGETS for regens
 D. THE 'AI LOOK' SCAN — where AI origin is most visible
 
 Output structured markdown. Be specific. Quote pixel details. This drives a regen sprint.
-" 2>&1 | tee .tmp/audit_phase2_visual.txt
+" --model gemini-4-hydrogen-xhigh --effort xhigh --mode plan 2>&1 | tee .tmp/audit_phase2_visual.txt
 ```
 
-**Key audit rubric Gemini uses (worth reproducing in prompt):**
+**Key audit rubric agy uses (worth reproducing in prompt):**
 1. Pixel-art purity (hard 1:1 edges, no AA)
 2. Palette discipline (limited, consistent)
 3. Silhouette readability at thumbnail
@@ -124,7 +127,7 @@ Output structured markdown. Be specific. Quote pixel details. This drives a rege
 
 ## Phase 3 — Synthesize Critique into Regen List
 
-From Gemini's audit, build a prioritized regen list. Use the **P0/P1/P2** ranking Gemini emits.
+From agy's audit, build a prioritized regen list. Use the **P0/P1/P2** ranking agy emits.
 
 **Typical P0 categories:**
 - Player sprite (face mush = "AI slop" tell)
@@ -212,7 +215,7 @@ After saving, verify the file dimensions are exactly [W]x[H] and report:
 
 ### Why this prompt structure works
 
-1. **Names the failure** — Gemini's audit critique becomes the "what to avoid" guide for codex
+1. **Names the failure** — agy's audit critique becomes the "what to avoid" guide for codex
 2. **Reference images** — codex's imagegen anchors against existing-good assets
 3. **Explicit prohibitions list** — the same AI-tell categories that the audit penalized
 4. **Quantified palette/color limits** — forces deliberate pixel placement
@@ -232,7 +235,7 @@ Pattern:
 3. Batch 3: missing NPCs — 4-8 jobs
 4. Batch 4: remaining P0 fixes — 3-4 jobs
 
-Each batch dispatched as `run_in_background: true`. Wait for notifications. Audit each result with Read tool (multimodal Gemini is good for AUDIT, single-asset critique via Read is fine for individual confirmation).
+Each batch dispatched as `run_in_background: true`. Wait for notifications. Audit each result with Read tool (multimodal agy is good for AUDIT, single-asset critique via Read is fine for individual confirmation).
 
 ---
 
@@ -257,7 +260,7 @@ Codex auto-wires many but not all. Check `src/config/assets.ts` for any path sti
 
 ### 5b. Add new asset keys
 
-For NPC sprites or other new categories Gemini's audit flagged as MISSING:
+For NPC sprites or other new categories agy's audit flagged as MISSING:
 
 ```typescript
 // In VISUAL_REVAMP_KEYS:
@@ -294,9 +297,9 @@ Expect 311+ tests passing. If a test fails, it's almost always the assets test e
 ## Lessons learned (Algorithmia-specific, captured 2026-05-17)
 
 ### What worked
-- **Gemini multimodal audit was the highest-leverage step.** A single Gemini call critiquing 50 PNGs in parallel gave a more coherent cross-asset critique than 50 individual Read tool views would have. Critique referenced specific pixel details ("the chains clip into each other") that proved actionable in regen prompts.
+- **Gemini multimodal audit was the highest-leverage step** (that batch audit ran on Gemini then; it now runs on agy). A single Gemini call critiquing 50 PNGs in parallel gave a more coherent cross-asset critique than 50 individual Read tool views would have. Critique referenced specific pixel details ("the chains clip into each other") that proved actionable in regen prompts.
 - **Quoting the audit's failure verbatim in the regen prompt.** Codex+imagegen avoided the failure when explicitly told what NOT to do.
-- **Existing portraits as gold standards.** The portraits Gemini scored highly (Rune Keeper, Professor Node) became the reference anchors that brought new NPCs into stylistic coherence.
+- **Existing portraits as gold standards.** The portraits Gemini scored highly in that run (Rune Keeper, Professor Node) became the reference anchors that brought new NPCs into stylistic coherence.
 - **Codex auto-wiring.** Codex agents (when generating an asset with a clear "replace X" relationship) updated `assets.ts`, `assets.test.ts`, and ran tests on their own. Saved 5-10 minutes of manual wiring per asset.
 
 ### What to watch for
@@ -322,15 +325,15 @@ codex exec --skip-git-repo-check --sandbox workspace-write --cd "/d/algo" "$(cat
 ### When NOT to use this skill
 - Single asset touchup (just Read + describe to codex inline)
 - Polish on already-good assets (no marketing-grade audit needed)
-- Code-only changes (use Gemini for surveys, don't invoke codex+imagegen)
+- Code-only changes (use agy for surveys, don't invoke codex+imagegen)
 
 ---
 
 ## Quick-start (for a new region)
 
 ```
-1. Inventory:      gemini -p "@src/config/assets.ts <region inventory ask>" → .tmp/audit_phase1.txt
-2. Visual audit:   gemini -p "@<30 asset PNGs> <brutal audit ask>" → .tmp/audit_phase2.txt
+1. Inventory:      agy -p "Read src/config/assets.ts with your tools; <region inventory ask>" --model gemini-4-hydrogen-xhigh --effort xhigh --mode plan → .tmp/audit_phase1.txt
+2. Visual audit:   agy -p "Read these PNGs with your tools: <30 asset PNG paths>; <brutal audit ask>" --model gemini-4-hydrogen-xhigh --effort xhigh --mode plan → .tmp/audit_phase2.txt
 3. Build regen list from Phase 2 P0/P1/P2 verdict
 4. Write codex prompts to .tmp/imagegen_*_prompt.txt (one per asset)
 5. Dispatch in parallel batches of 3-4 via `codex exec ... &` in background

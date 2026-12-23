@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DialogueBox } from './DialogueBox';
+import { VISUAL_REVAMP_KEYS } from '../config/assets';
+import { DialogueBox, getPortraitKeyForSpeaker } from './DialogueBox';
 
 const stub = (extra: Record<string, unknown> = {}) => {
   const obj: Record<string, unknown> = { visible: false, ...extra };
@@ -78,5 +79,74 @@ describe('DialogueBox', () => {
     box.show('Guide', '', vi.fn());
 
     expect(addEvent).not.toHaveBeenCalled();
+  });
+
+  it('resolves speaker portraits including the River Guide alias and all NameItBeat keepers', () => {
+    expect(getPortraitKeyForSpeaker('Village Elder')).toBe(VISUAL_REVAMP_KEYS.PORTRAIT_VILLAGE_ELDER);
+    expect(getPortraitKeyForSpeaker('River Guide')).toBe(VISUAL_REVAMP_KEYS.PORTRAIT_VILLAGE_ELDER);
+    expect(getPortraitKeyForSpeaker('Rune Keeper')).toBe(VISUAL_REVAMP_KEYS.PORTRAIT_RUNE_KEEPER);
+    expect(getPortraitKeyForSpeaker('Console Keeper')).toBe(VISUAL_REVAMP_KEYS.PORTRAIT_CONSOLE_KEEPER);
+    expect(getPortraitKeyForSpeaker('Sorting Farmer')).toBe(VISUAL_REVAMP_KEYS.PORTRAIT_SORTING_FARMER);
+    expect(getPortraitKeyForSpeaker('Mirror Walker')).toBe(VISUAL_REVAMP_KEYS.PORTRAIT_MIRROR_WALKER);
+    expect(getPortraitKeyForSpeaker('Glitch')).toBe(VISUAL_REVAMP_KEYS.PORTRAIT_GLITCH);
+    expect(getPortraitKeyForSpeaker('Narrator')).toBeNull();
+  });
+
+  it('applies loaded portrait textures with 96x96 sizing and hides unloaded or unknown ones', () => {
+    const setTexture = vi.fn();
+    const setDisplaySize = vi.fn();
+    const setVisible = vi.fn();
+    let frameObj: Record<string, unknown> | null = null;
+    const loadedKeys = new Set<string>([
+      VISUAL_REVAMP_KEYS.PORTRAIT_VILLAGE_ELDER,
+      VISUAL_REVAMP_KEYS.PORTRAIT_MIRROR_WALKER,
+    ]);
+
+    const scene = {
+      cameras: { main: { width: 1280, height: 720 } },
+      textures: { exists: (key: string) => loadedKeys.has(key) },
+      add: {
+        container: () => stub({ add: () => undefined, destroy: () => undefined }),
+        image: () => {
+          frameObj = stub({
+            setTexture: (key: string) => {
+              setTexture(key);
+              return frameObj;
+            },
+            setDisplaySize: (w: number, h: number) => {
+              setDisplaySize(w, h);
+              return frameObj;
+            },
+            setVisible: (visible: boolean) => {
+              setVisible(visible);
+              return frameObj;
+            },
+          });
+          return frameObj;
+        },
+        graphics: () => trackingGraphics([]),
+        text: () => stub({ setVisible: () => undefined }),
+      },
+      tweens: { add: () => undefined },
+      time: { addEvent: vi.fn() },
+    };
+
+    const box = new DialogueBox(scene as never);
+    setDisplaySize.mockClear();
+
+    box.show('River Guide', '', vi.fn());
+    expect(setTexture).toHaveBeenCalledWith(VISUAL_REVAMP_KEYS.PORTRAIT_VILLAGE_ELDER);
+    expect(setDisplaySize).toHaveBeenCalledWith(96, 96);
+    expect(setVisible).toHaveBeenLastCalledWith(true);
+
+    box.show('Mirror Walker', '', vi.fn());
+    expect(setTexture).toHaveBeenLastCalledWith(VISUAL_REVAMP_KEYS.PORTRAIT_MIRROR_WALKER);
+    expect(setVisible).toHaveBeenLastCalledWith(true);
+
+    box.show('Rune Keeper', '', vi.fn());
+    expect(setVisible).toHaveBeenLastCalledWith(false);
+
+    box.show('Narrator', '', vi.fn());
+    expect(setVisible).toHaveBeenLastCalledWith(false);
   });
 });

@@ -16,6 +16,7 @@ import Phaser from "phaser";
 import { FONTS } from "../../config/constants";
 import { MIRROR_CROSSING_KEYS } from "../../config/assets";
 import { audioManager } from "../../core/AudioManager";
+import { prefersReducedMotion } from "../../utils/motionPreference";
 import type { DockGeometry } from "./dockRules";
 
 const BASKET_W = 50;
@@ -258,52 +259,118 @@ export class BasketRow {
   }
 }
 
+const NET_GLIDE_MS = 200;
+
 /** The net frame that follows the player's walk along the dock. */
 export class NetFrame {
+  private scene: Phaser.Scene;
   private frame: Phaser.GameObjects.Graphics;
   private rowY: number;
   private currentStart = 0;
   private geometryRef: () => DockGeometry;
+  private explicitReduceMotion?: boolean;
+  private glideTween: Phaser.Tweens.Tween | null = null;
+  private glideGen = 0;
+  private hasPainted = false;
+  private paintedKey = "";
+  private destroyed = false;
+  private readonly handleShutdown = () => this.teardown();
 
   constructor(
     scene: Phaser.Scene,
     rowY: number,
     geometryRef: () => DockGeometry,
+    reduceMotion?: boolean,
   ) {
+    this.scene = scene;
     this.rowY = rowY;
     this.geometryRef = geometryRef;
+    this.explicitReduceMotion = reduceMotion;
     this.frame = scene.add.graphics().setDepth(28);
+    this.scene.events?.once?.(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown);
   }
 
   get start(): number {
     return this.currentStart;
   }
 
+  private geometryKey(geo: DockGeometry): string {
+    return `${geo.startX}:${geo.pitch}:${geo.windowSize}:${geo.count}`;
+  }
+
+  private leftFor(start: number, geo: DockGeometry): number {
+    return geo.startX + start * geo.pitch - 34;
+  }
+
+  private stopGlideTween(): void {
+    this.glideGen++;
+    this.glideTween?.stop?.();
+    this.glideTween = null;
+    this.scene.tweens?.killTweensOf?.(this.frame);
+  }
+
   /** Snap to a start without animation (round mounts). */
   reset(start: number): void {
+    if (this.destroyed) return;
+    this.stopGlideTween();
     this.currentStart = start;
-    this.paint(start);
+    const geo = this.geometryRef();
+    this.paintShape(geo);
+    this.paintedKey = this.geometryKey(geo);
+    this.hasPainted = true;
+    this.frame.x = this.leftFor(start, geo);
   }
 
   /** Glide to a new start; returns whether the start changed. */
   glideTo(start: number): boolean {
-    if (start === this.currentStart) return false;
+    if (this.destroyed || start === this.currentStart) return false;
+    const previous = this.currentStart;
     this.currentStart = start;
-    this.paint(start);
+    const geo = this.geometryRef();
+    const key = this.geometryKey(geo);
+    if (!this.hasPainted || key !== this.paintedKey) {
+      const wasPainted = this.hasPainted;
+      this.paintShape(geo);
+      this.paintedKey = key;
+      this.hasPainted = true;
+      if (!wasPainted) {
+        this.frame.x = this.leftFor(previous, geo);
+      }
+    }
+    const targetX = this.leftFor(start, geo);
+    this.stopGlideTween();
+
+    if (prefersReducedMotion(this.explicitReduceMotion)) {
+      this.frame.x = targetX;
+      return true;
+    }
+
+    const opGen = this.glideGen;
+    this.glideTween = this.scene.tweens.add({
+      targets: this.frame,
+      x: targetX,
+      duration: NET_GLIDE_MS,
+      ease: "Cubic.easeOut",
+      onComplete: () => {
+        if (this.destroyed || opGen !== this.glideGen) return;
+        this.glideTween = null;
+        if (this.frame?.active !== false) {
+          this.frame.x = targetX;
+        }
+      },
+    });
     return true;
   }
 
-  private paint(start: number): void {
-    const geo = this.geometryRef();
-    const left = geo.startX + start * geo.pitch - 34;
+  private paintShape(geo: DockGeometry): void {
     const width = geo.windowSize * geo.pitch - (geo.pitch - 68);
     const g = this.frame;
     g.clear();
     g.lineStyle(3, 0x9ff7f7, 0.9);
-    g.strokeRoundedRect(left, this.rowY - 34, width, 68, 10);
+    g.strokeRoundedRect(0, this.rowY - 34, width, 68, 10);
     g.lineStyle(1, 0x5ad8d8, 0.4);
-    // Netting cross-hatch.
-    for (let x = left + 10; x < left + width; x += 12) {
+    // Netting cross-hatch drawn in local frame coordinates so glides only translate frame.x.
+    for (let x = 10; x < width; x += 12) {
       g.beginPath();
       g.moveTo(x, this.rowY - 34);
       g.lineTo(x - 8, this.rowY + 34);
@@ -313,6 +380,10 @@ export class NetFrame {
 
   /** Remove the frame graphic — used when a phase board retires. */
   teardown(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.scene.events?.off?.(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown);
+    this.stopGlideTween();
     this.frame.destroy();
   }
 }

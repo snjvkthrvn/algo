@@ -194,10 +194,11 @@ export class FollowThePathScene extends Phaser.Scene {
     }
 
     // Direct scene jumps (tests, dev) never ran PrologueScene — load the
-    // arena floor and the keeper guarded so the chamber is fully dressed.
+    // arena floor, the keeper, and its portrait guarded so the chamber and NameItBeat are complete.
     for (const key of [
       VISUAL_REVAMP_KEYS.PUZZLE_PROLOGUE_ACTION_ARENA_BG,
       VISUAL_REVAMP_KEYS.RUNE_KEEPER,
+      VISUAL_REVAMP_KEYS.PORTRAIT_RUNE_KEEPER,
     ]) {
       const path = getImageAssetPath(key);
       if (path && !this.textures.exists(key)) this.load.image(key, path);

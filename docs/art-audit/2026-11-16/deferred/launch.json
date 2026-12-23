@@ -1,0 +1,10 @@
+{
+  "pid": 1388,
+  "script": "D:\\algo\\.tmp\\fullgame-art-audit\\resume-after-quota.ps1",
+  "not_before_utc": "2026-11-16T21:15:00Z",
+  "local_time": "2026-11-16 16:15 America/New_York",
+  "max_attempts": 3,
+  "model": "gemini-4-hydrogen-xhigh",
+  "effort": "xhigh",
+  "launched_at_utc": "2026-11-16T18:23:36.0418990+00:00"
+}

@@ -1,0 +1,28 @@
+[
+  {
+    "repaired": false,
+    "texture": "ap-bridge-broken",
+    "width": 256,
+    "height": 128
+  },
+  {
+    "repaired": true,
+    "texture": "ap-bridge-repaired",
+    "width": 256,
+    "height": 128
+  },
+  {
+    "sKey": "ArrayPlainsScene",
+    "gate": "boss_shuffler",
+    "keys": [
+      "ap-bossgate-locked",
+      "ap-bossgate-open"
+    ]
+  },
+  {
+    "watcher": true,
+    "texture": "visual-revamp-portrait-watcher",
+    "width": 64,
+    "height": 64
+  }
+]

@@ -1,6 +1,9 @@
 # AGENTS.md
 
-This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
+This is the canonical rules file for every coding agent working in this repository
+(Codex, Muse, Claude Code via `CLAUDE.md`, Gemini/agy via `GEMINI.md`). Those two files
+only import this one. **Change rules here, never in the per-agent files**, so the agents
+cannot drift apart again.
 
 ## Commands
 
@@ -31,9 +34,9 @@ OpenAI proxy: add `OPENAI_API_KEY=<key>` to `.env.local` (no `VITE_` prefix — 
 
 ## Architecture
 
-**Algorithmia: The Path of Logic** is a Phaser 3 educational game teaching CS algorithms. The codebase implements 9 themed regions (4 puzzles + a boss each), but **production scope is the first 3 regions only** — Prologue, Array Plains, Twin Rivers. Regions 4–9 are beta-gated behind the Twin Rivers portal and receive no production effort.
+**Algorithmia: The Path of Logic** is a Phaser 3 educational game teaching CS algorithms. The codebase implements 9 themed regions (4 puzzles + a boss each), and **all 9 regions are production scope** (revised 2026-11-15). The Twin Rivers → Hash Highlands beta warning still exists in code and is slated for removal.
 
-> **Direction authority:** [`docs/VISION.md`](docs/VISION.md) is the north star. When it conflicts with this file, the older audits, or the existing code, VISION.md wins. The sections below describe the *current* code, which predates VISION.md in places (e.g. ConceptBridge lectures and `ScriptedChoiceScene` choice cards are slated to be cut).
+> **Direction authority:** [`docs/VISION.md`](docs/VISION.md) is the design north star. When it conflicts with this file, the older audits, or the existing code, VISION.md wins. The sections below describe the *current* code, which predates VISION.md in places (e.g. the `ScriptedChoiceScene` choice-card puzzles in regions 4–9 are slated to be rebuilt as embodied action rooms).
 
 ### Scene pipeline
 
@@ -43,13 +46,13 @@ All scenes are registered in `src/config/gameConfig.ts`. The launch order:
 BootScene → CRTScene (overlay, always running) → MenuScene → PrologueScene
   → overworld region scenes (ArrayPlainsScene, TwinRiversScene, …)
     → puzzle scenes (P0_1_FollowThePath, P1_1_BubbleSort, …)
-      → ConceptBridgeScene → back to overworld
+      → NameItBeat (in-scene) → back to overworld
   → EndGameScene (final conclusion after The Core)
 ```
 
 `CRTScene` runs in parallel with all other scenes (Phaser scene layering) as a scanline overlay. `PauseOverlayScene` can be invoked from any playable region to access resume, settings, or return to title flows.
 
-Puzzle scenes extend `BasePuzzleScene` (`src/scenes/puzzles/BasePuzzleScene.ts`), which provides the retro frame, hint/exit buttons, star rating, keyboard shortcuts (Esc/H/R), and the `onPuzzleComplete → ConceptBridgeScene` flow. All later regions use `ScriptedChoiceScene` which provides the shared choice puzzle shell.
+Puzzle scenes extend `BasePuzzleScene` (`src/scenes/puzzles/BasePuzzleScene.ts`), which provides the retro frame, hint/exit buttons, star rating, keyboard shortcuts (Esc/H/R), and the `onPuzzleComplete` → NameItBeat → overworld flow. Regions 4–9 currently use `ScriptedChoiceScene`, the shared choice-puzzle shell.
 
 ### State & events
 
@@ -58,36 +61,34 @@ Puzzle scenes extend `BasePuzzleScene` (`src/scenes/puzzles/BasePuzzleScene.ts`)
 - **`progressionSystem`** (`src/systems/ProgressionSystem.ts`) — imported once in `main.ts` to register its EventBus listener. It listens to `PUZZLE_COMPLETE` and gates unlock logic (boss gates, region unlocks, Bit evolution).
 - **`saveLoadManager`** (`src/core/SaveLoadManager.ts`) — persists `GameState` to `localStorage` key `algorithmia_save_v1`.
 
-### Region → puzzle → concept bridge flow
+### Region → puzzle → lesson flow
+
+Current code:
 
 1. Overworld scene detects player entering a puzzle trigger zone.
 2. Overworld calls `scene.start(PUZZLE_SCENE_KEY, { returnScene, puzzleData })`.
-3. Puzzle scene extends `BasePuzzleScene`; calls `onPuzzleComplete(stars)` when solved.
-4. `BasePuzzleScene.onPuzzleComplete` saves the result via `gameState.setPuzzleResult`, then transitions to `ConceptBridgeScene`.
-5. `ConceptBridgeScene` shows 5 sections (story recap → pattern reveal → pseudocode → mini-forge → codex unlock) sourced from `src/data/dialogue/concept_bridge_content.ts`.
-6. On exit, it returns to `returnScene` (the overworld).
+3. Puzzle scene extends `BasePuzzleScene`; calls `onPuzzleComplete(stars)` when solved. (`arcadePrologue` puzzles use `completeAlgorithmiaPuzzle` in `src/arcadePrologue/game/algorithmiaIntegration.ts`, which follows the same steps.)
+4. `onPuzzleComplete` saves the result via `gameState.setPuzzleResult`, plays a one-line `NameItBeat` (`src/ui/NameItBeat.ts`, lines in `src/data/dialogue/name_it_beats.ts`) or a codex whisper on replays, then fades back to `returnScene`.
+
+Design target (VISION §3, restored 2026-11-15): after the naming beat, `ConceptBridgeScene` teaches the lesson in 5 sections (story recap → pattern reveal → pseudocode → mini-forge → codex unlock), sourced from `src/data/dialogue/concept_bridge_content.ts`, then returns to the overworld. The scene and its content still exist, but nothing launches it from puzzle completion yet; re-wiring it is pending work. `shouldSkipConceptBridge` in `src/prologue/sentinelScriptRules.ts` exempts `boss_sentinel`.
 
 ### Visual design rules
 
-Game Boy 4-color palette with pixel-art rendering (all assets loaded with `pixelArt: true`, `antialias: false`, `roundPixels: true`):
+Pixel-art rendering — assets load with `pixelArt: true`, `antialias: false`, `roundPixels: true`. The game is **full-color pixel art** (Stardew Valley register): region backdrops, characters, and props use a full, art-directed palette chosen per region. There is **no fixed or limited palette** — and no Game Boy / 4-color constraint.
 
-| Token | Hex | Role |
-|---|---|---|
-| `COLORS.TEXT_DARK` / `COLORS.ERROR` | `#081820` | Primary text, darkest |
-| `COLORS.WARNING` | `#346856` | Medium dark |
-| `COLORS.SUCCESS` / `COLORS.TEXT_MUTED` | `#88c070` | Accent, success |
-| `COLORS.TEXT_LIGHT` / `COLORS.FRAME_BG` | `#e0f8d0` | Panel fill, lightest |
-| `COLORS.CYAN_GLOW` | `#06b6d4` | Interactive state only |
+The `COLORS` constants in `src/config/constants.ts` are **UI theme tokens** for generic interface chrome (panels, HUD text, menus) — use them there instead of hardcoding hex. Their GameBoy-era names and values do not make the game a GameBoy palette game; they scope to UI chrome only.
 
-- Cyan (`CYAN_GLOW`) is reserved for interactive highlights — don't use it for decorative fills.
+- **Characters keep their own voice colors.** Speech bubbles, barks, and taunts use each character's art-directed colors (e.g. the Sentinel's icy blue, Glitch's purple, the Serpent's sea-teal). Never replace character or region colors with `COLORS` tokens.
 - All UI panel chrome goes through `drawPanel()` (`src/ui/panel.ts`) so borders stay 1-pixel sharp.
 - Positions must snap to 8-pixel grid for crisp rendering.
 
-### First three regions production bar
+### Production bar (all regions)
 
-The first three regions (Prologue, Array Plains, Twin Rivers) must play like top-down action-room encounters, not passive forms or quiz cards. Every puzzle needs keyboard, mouse, and gamepad play, smooth movement/selection, clear spatial rules, and immediate cause/effect animation from input to board state to feedback.
+**Read `docs/VISION.md` first — it is the binding north star and wins over anything below that conflicts with it.** In brief: living explorable overworlds + embodied puzzle rooms (the overworld `Player` walks inside puzzles via `src/puzzleRooms/PuzzleRoom.ts` / `RowWalker.ts`); feel it first, then the lesson (keepers never lecture before play, `ConceptBridgeScene` teaches after each solve, the Codex carries the optional deep layer); code may appear on screen once the player has felt the mechanic; Stardew Valley as the sole visual anchor; timers allowed where they serve the puzzle; and persistent UI allowed if it is styled to belong to the world.
 
-- Use `VISUAL_REVAMP_KEYS.PUZZLE_PROLOGUE_ACTION_ARENA_BG`, `PUZZLE_ARRAY_ACTION_ARENA_BG`, and `PUZZLE_TWIN_ACTION_ARENA_BG` for first-three puzzle rooms unless intentionally replacing them with better project-bound art.
+Every puzzle in every region must play like a top-down action-room encounter, not a passive form or quiz card. Every puzzle needs keyboard, mouse, and gamepad play, smooth movement/selection, clear spatial rules, and immediate cause/effect animation from input to board state to feedback.
+
+- Use `VISUAL_REVAMP_KEYS.PUZZLE_PROLOGUE_ACTION_ARENA_BG`, `PUZZLE_ARRAY_ACTION_ARENA_BG`, and `PUZZLE_TWIN_ACTION_ARENA_BG` for Prologue, Array Plains, and Twin Rivers puzzle rooms unless intentionally replacing them with better project-bound art. Regions 4–9 need their own action-room art made the same way.
 - Use `$imagegen`/the imagegen skill for new raster room assets, then copy the output into `public/assets/visual_revamp/...` and register it in `src/config/assets.ts`. Never leave a game-referenced asset only under `$CODEX_HOME/generated_images`.
 - Preserve `PuzzleKinetics`, `BasePuzzleScene.emitPuzzleActionPulse`, and the `JuiceSystem` pulse hook so actions visibly travel through the room instead of appearing as disconnected UI flashes.
 - Direct board interaction is required. Row, tile, and object puzzles should respond to pointer, keyboard, and gamepad controls; `RiverRow.onTilePress`, `PuzzleCursor`, and `GamepadActionBridge` are the current patterns.
@@ -95,7 +96,7 @@ The first three regions (Prologue, Array Plains, Twin Rivers) must play like top
 
 ### Key systems
 
-- **`PuzzleKinetics`** (`src/ui/PuzzleKinetics.ts`) - shared action-room rail/core feedback for first-three puzzle rooms. `JuiceSystem.correctBurst`/`wrongBurst`, `PuzzleCursor`, and `RiverRow` feed into it when a scene exposes `emitPuzzleActionPulse`.
+- **`PuzzleKinetics`** (`src/ui/PuzzleKinetics.ts`) - shared action-room rail/core feedback for puzzle rooms. `JuiceSystem.correctBurst`/`wrongBurst`, `PuzzleCursor`, and `RiverRow` feed into it when a scene exposes `emitPuzzleActionPulse`.
 
 - **`JuiceSystem`** (`src/systems/JuiceSystem.ts`) — stateless particle/feedback utilities. Call from any scene: `JuiceSystem.correctBurst`, `wrongBurst`, `screenFlash`, `cameraShake`, etc.
 - **`TransitionManager`** (`src/core/TransitionManager.ts`) — scene transitions: `swirl`, `fade`, `flash`, `pixelDissolve`. Use `pixelDissolve` to exit a puzzle back to overworld.
@@ -113,103 +114,15 @@ Unit tests (`src/**/*.test.ts`) run in Node via Vitest. They test pure logic (pu
 
 Playwright tests inject scene jumps via `window.__PHASER_GAME__.scene.start(...)` to reach deep states without replaying the full game. RAF throttling in headless Chromium means all `waitForTimeout` values use a ~1.8× multiplier over nominal game-time durations.
 
-## Using Gemini CLI for Large Codebase Analysis
+## Implementation with agy
 
-When analyzing large codebases or multiple files that might exceed context limits, use the Gemini CLI with its massive context window. Use `gemini -p` to leverage Google Gemini's large context capacity.
+The `gemini` CLI is outdated; don't use it. **All implementation work goes through `agy`** (Antigravity CLI) running **Gemini 4 Hydrogen at extra-high effort**:
 
-### File and Directory Inclusion Syntax
-
-Use the `@` syntax to include files and directories in your Gemini prompts. The paths should be relative to WHERE you run the `gemini` command:
-
-**Examples:**
-
-**Single file analysis:**
 ```bash
-gemini -p "@src/main.py Explain this file's purpose and structure"
+agy -p "<task>" --model gemini-4-hydrogen-xhigh --effort xhigh
 ```
 
-**Multiple files:**
-```bash
-gemini -p "@package.json @src/index.js Analyze the dependencies used in the code"
-```
-
-**Entire directory:**
-```bash
-gemini -p "@src/** Summarize the architecture of this codebase"
-```
-
-**Multiple directories:**
-```bash
-gemini -p "@src/** @tests/** Analyze test coverage for the source code"
-```
-
-**Current directory and subdirectories:**
-```bash
-gemini -p "@** Give me an overview of this entire project"
-```
-
-Or use the `--all_files` flag:
-```bash
-gemini --all_files -p "Analyze the project structure and dependencies"
-```
-
-### Implementation Verification Examples
-
-**Check if a feature is implemented:**
-```bash
-gemini -p "@src/** @lib/ Has dark mode been implemented in this codebase? Show me the relevant files and functions"
-```
-
-**Verify authentication implementation:**
-```bash
-gemini -p "@src/** @middleware/ Is JWT authentication implemented? List all auth-related endpoints and middleware"
-```
-
-**Check for specific patterns:**
-```bash
-gemini -p "@src/** Are there any React hooks that handle WebSocket connections? List them with file paths"
-```
-
-**Verify error handling:**
-```bash
-gemini -p "@src/** @src/api/openAiProxyFetch.ts Is proper error handling implemented for all API endpoints? Show examples of try-catch blocks"
-```
-
-**Check for rate limiting:**
-```bash
-gemini -p "@backend/ @middleware/ Is rate limiting implemented for the API? Show the implementation details"
-```
-
-**Verify caching strategy:**
-```bash
-gemini -p "@src/** @lib/ @services/ Is Redis caching implemented? List all cache-related functions and their usage"
-```
-
-**Check for specific security measures:**
-```bash
-gemini -p "@src/** @src/api/openAiProxyFetch.ts Are SQL injection protections implemented? Show how user inputs are sanitized"
-```
-
-**Verify test coverage for features:**
-```bash
-gemini -p "@src/payment/ @tests/** Is the payment processing module fully tested? List all test cases"
-```
-
-### When to Use Gemini CLI
-
-Use `gemini -p` when:
-- Analyzing entire codebases or large directories
-- Comparing multiple large files
-- Need to understand project-wide patterns or architecture
-- Current context window is insufficient for the task
-- Working with files totaling more than 100KB
-- Verifying if specific features, patterns, or security measures are implemented
-- Checking for the presence of certain coding patterns across the entire codebase
-
-### Important Notes
-
-- Paths in `@` syntax are relative to your current working directory when invoking `gemini`
-- The CLI will include file contents directly in the context
-- No need for `--yolo` flag for read-only analysis
-- Gemini's context window can handle entire codebases that would overflow Codex's context
-- When checking implementations, be specific about what you're looking for to get accurate results
+- The effort tier is part of the model ID; pass `--effort xhigh` as well so the two never disagree.
+- Run it from the repo root so agy loads these rules through `GEMINI.md`.
+- If you are agy, implement directly with this model and effort; don't start another agy session.
+- `agy models` lists the current model IDs if this one is renamed.

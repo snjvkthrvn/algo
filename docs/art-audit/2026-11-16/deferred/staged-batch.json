@@ -1,0 +1,332 @@
+[
+  {
+    "id": "full_kit_cart",
+    "state": "STAGED",
+    "original": "public/assets/visual_revamp/grain_chamber/cart.png",
+    "target": "public/assets/visual_revamp/grain_chamber/cart_v2.png",
+    "keys": [
+      "grain-chamber-cart"
+    ],
+    "current": [
+      {
+        "key": "grain-chamber-cart",
+        "path": "assets/visual_revamp/grain_chamber/cart.png"
+      }
+    ],
+    "dims": [
+      120,
+      120
+    ],
+    "kind": "sprite",
+    "frame_grid": null
+  },
+  {
+    "id": "full_kit_bin",
+    "state": "STAGED",
+    "original": "public/assets/visual_revamp/sorting_mill/bin.png",
+    "target": "public/assets/visual_revamp/sorting_mill/bin_v2.png",
+    "keys": [
+      "sorting-mill-bin"
+    ],
+    "current": [
+      {
+        "key": "sorting-mill-bin",
+        "path": "assets/visual_revamp/sorting_mill/bin.png"
+      }
+    ],
+    "dims": [
+      80,
+      80
+    ],
+    "kind": "sprite",
+    "frame_grid": null
+  },
+  {
+    "id": "full_kit_crate",
+    "state": "STAGED",
+    "original": "public/assets/visual_revamp/grain_chamber/crate.png",
+    "target": "public/assets/visual_revamp/grain_chamber/crate_v2.png",
+    "keys": [
+      "grain-chamber-crate"
+    ],
+    "current": [
+      {
+        "key": "grain-chamber-crate",
+        "path": "assets/visual_revamp/grain_chamber/crate.png"
+      }
+    ],
+    "dims": [
+      64,
+      64
+    ],
+    "kind": "sprite",
+    "frame_grid": null
+  },
+  {
+    "id": "full_prop_lily_pad_cluster",
+    "state": "STAGED",
+    "original": "public/assets/visual_revamp/props/twin_rivers/lily_pad_cluster.png",
+    "target": "public/assets/visual_revamp/props/twin_rivers/lily_pad_cluster_v2.png",
+    "keys": [
+      "visual-revamp-prop-lily-pad-cluster"
+    ],
+    "current": [
+      {
+        "key": "visual-revamp-prop-lily-pad-cluster",
+        "path": "assets/visual_revamp/props/twin_rivers/lily_pad_cluster.png"
+      }
+    ],
+    "dims": [
+      64,
+      24
+    ],
+    "kind": "sprite",
+    "frame_grid": null
+  },
+  {
+    "id": "full_kit_basket",
+    "state": "STAGED",
+    "original": "public/assets/visual_revamp/basket_cellar/basket.png",
+    "target": "public/assets/visual_revamp/basket_cellar/basket_v2.png",
+    "keys": [
+      "basket-cellar-basket"
+    ],
+    "current": [
+      {
+        "key": "basket-cellar-basket",
+        "path": "assets/visual_revamp/basket_cellar/basket.png"
+      }
+    ],
+    "dims": [
+      72,
+      72
+    ],
+    "kind": "atlas",
+    "frame_grid": null
+  },
+  {
+    "id": "full_kit_basket_open",
+    "state": "STAGED",
+    "original": "public/assets/visual_revamp/basket_cellar/basket_open.png",
+    "target": "public/assets/visual_revamp/basket_cellar/basket_open_v2.png",
+    "keys": [
+      "basket-cellar-basket-open"
+    ],
+    "current": [
+      {
+        "key": "basket-cellar-basket-open",
+        "path": "assets/visual_revamp/basket_cellar/basket_open.png"
+      }
+    ],
+    "dims": [
+      72,
+      72
+    ],
+    "kind": "atlas",
+    "frame_grid": null
+  },
+  {
+    "id": "full_room_tree_bent_bough",
+    "state": "STAGED",
+    "original": "public/assets/visual_revamp/puzzles/tree_bent_bough_backdrop_v1.png",
+    "target": "public/assets/visual_revamp/puzzles/tree_bent_bough_backdrop_v2.png",
+    "keys": [
+      "visual-revamp-puzzle-tree-bent-bough-bg"
+    ],
+    "current": [
+      {
+        "key": "visual-revamp-puzzle-tree-bent-bough-bg",
+        "path": "assets/visual_revamp/puzzles/tree_bent_bough_backdrop_v1.png"
+      }
+    ],
+    "dims": [
+      640,
+      360
+    ],
+    "kind": "atlas",
+    "frame_grid": null
+  },
+  {
+    "id": "full_room_tree_sorted_grove",
+    "state": "STAGED",
+    "original": "public/assets/visual_revamp/puzzles/tree_sorted_grove_backdrop_v1.png",
+    "target": "public/assets/visual_revamp/puzzles/tree_sorted_grove_backdrop_v2.png",
+    "keys": [
+      "visual-revamp-puzzle-tree-sorted-grove-bg"
+    ],
+    "current": [
+      {
+        "key": "visual-revamp-puzzle-tree-sorted-grove-bg",
+        "path": "assets/visual_revamp/puzzles/tree_sorted_grove_backdrop_v1.png"
+      }
+    ],
+    "dims": [
+      640,
+      360
+    ],
+    "kind": "atlas",
+    "frame_grid": null
+  },
+  {
+    "id": "full_sheet_debris",
+    "state": "STAGED",
+    "original": "public/assets/visual_revamp/mirror_crossing/debris.png",
+    "target": "public/assets/visual_revamp/mirror_crossing/debris_v2.png",
+    "keys": [
+      "mirror-crossing-debris"
+    ],
+    "current": [
+      {
+        "key": "mirror-crossing-debris",
+        "path": "assets/visual_revamp/mirror_crossing/debris.png"
+      }
+    ],
+    "dims": [
+      64,
+      16
+    ],
+    "kind": "atlas",
+    "frame_grid": {
+      "source_columns": 2,
+      "source_rows": 2,
+      "target_columns": 4,
+      "target_rows": 1,
+      "frame_count": 4
+    }
+  },
+  {
+    "id": "full_sheet_bruise",
+    "state": "STAGED",
+    "original": "public/assets/visual_revamp/sorting_mill/bruise.png",
+    "target": "public/assets/visual_revamp/sorting_mill/bruise_v2.png",
+    "keys": [
+      "sorting-mill-bruise"
+    ],
+    "current": [
+      {
+        "key": "sorting-mill-bruise",
+        "path": "assets/visual_revamp/sorting_mill/bruise.png"
+      }
+    ],
+    "dims": [
+      64,
+      16
+    ],
+    "kind": "atlas",
+    "frame_grid": {
+      "source_columns": 2,
+      "source_rows": 2,
+      "target_columns": 4,
+      "target_rows": 1,
+      "frame_count": 4
+    }
+  },
+  {
+    "id": "full_sheet_companions",
+    "state": "STAGED",
+    "original": "public/assets/prologue_sheets/characters/companion_sheet.png",
+    "target": "public/assets/prologue_sheets/characters/companion_sheet_v2.png",
+    "keys": [
+      "prologue-sheet-companions"
+    ],
+    "current": [
+      {
+        "key": "prologue-sheet-companions",
+        "path": "assets/prologue_sheets/characters/companion_sheet.png"
+      }
+    ],
+    "dims": [
+      1024,
+      1024
+    ],
+    "kind": "atlas",
+    "frame_grid": {
+      "source_columns": 4,
+      "source_rows": 4,
+      "target_columns": 4,
+      "target_rows": 4,
+      "frame_count": 16
+    }
+  },
+  {
+    "id": "full_sheet_crack_decals",
+    "state": "STAGED",
+    "original": "public/assets/visual_revamp/prologue_chamber/crack_decals.png",
+    "target": "public/assets/visual_revamp/prologue_chamber/crack_decals_v2.png",
+    "keys": [
+      "prologue-chamber-crack-decals"
+    ],
+    "current": [
+      {
+        "key": "prologue-chamber-crack-decals",
+        "path": "assets/visual_revamp/prologue_chamber/crack_decals.png"
+      }
+    ],
+    "dims": [
+      96,
+      32
+    ],
+    "kind": "atlas",
+    "frame_grid": {
+      "source_columns": 2,
+      "source_rows": 2,
+      "target_columns": 3,
+      "target_rows": 1,
+      "frame_count": 3
+    }
+  },
+  {
+    "id": "full_sheet_dragonfly",
+    "state": "STAGED",
+    "original": "public/assets/visual_revamp/props/twin_rivers/dragonfly.png",
+    "target": "public/assets/visual_revamp/props/twin_rivers/dragonfly_v2.png",
+    "keys": [
+      "visual-revamp-prop-dragonfly"
+    ],
+    "current": [
+      {
+        "key": "visual-revamp-prop-dragonfly",
+        "path": "assets/visual_revamp/props/twin_rivers/dragonfly.png"
+      }
+    ],
+    "dims": [
+      144,
+      16
+    ],
+    "kind": "atlas",
+    "frame_grid": {
+      "source_columns": 3,
+      "source_rows": 2,
+      "target_columns": 6,
+      "target_rows": 1,
+      "frame_count": 6
+    }
+  },
+  {
+    "id": "full_sheet_crops",
+    "state": "STAGED",
+    "original": "public/assets/visual_revamp/sorting_mill/crops.png",
+    "target": "public/assets/visual_revamp/sorting_mill/crops_v2.png",
+    "keys": [
+      "sorting-mill-crops"
+    ],
+    "current": [
+      {
+        "key": "sorting-mill-crops",
+        "path": "assets/visual_revamp/sorting_mill/crops.png"
+      }
+    ],
+    "dims": [
+      192,
+      24
+    ],
+    "kind": "atlas",
+    "frame_grid": {
+      "source_columns": 4,
+      "source_rows": 2,
+      "target_columns": 8,
+      "target_rows": 1,
+      "frame_count": 8
+    }
+  }
+]

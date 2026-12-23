@@ -19,6 +19,7 @@ import {
   VISUAL_REVAMP_KEYS,
 } from "../../config/assets";
 import { audioManager } from "../../core/AudioManager";
+import { prefersReducedMotion } from "../../utils/motionPreference";
 
 const PILING_W = 52;
 const GAP_W = 18;
@@ -33,7 +34,7 @@ export class PostLine {
   private scene: Phaser.Scene;
   private lineY: number;
   private walkY: number;
-  private reduceMotion: boolean;
+  private explicitReduceMotion: boolean;
   private values: number[] = [];
   private pilings: Phaser.GameObjects.Container[] = [];
   private buoyL: Phaser.GameObjects.Container | null = null;
@@ -45,18 +46,50 @@ export class PostLine {
   private target = 0;
   private busy = false;
   private levelHumAt = 0;
+  private roundGeneration = 0;
+  private recoilGeneration = 0;
+  private destroyed = false;
+  private bobTweens: Phaser.Tweens.Tween[] = [];
+  private moveTweens: Phaser.Tweens.Tween[] = [];
+  private recoilTweens: Phaser.Tweens.Tween[] = [];
+  private lashTimer: Phaser.Time.TimerEvent | null = null;
+  private readonly handleShutdown = () => this.teardown();
 
   constructor(
     scene: Phaser.Scene,
     lineY: number,
     southWalkY: number,
-    reduceMotion: boolean,
+    reduceMotion = false,
   ) {
     this.scene = scene;
     this.lineY = lineY;
     this.walkY = southWalkY;
-    this.reduceMotion = reduceMotion;
+    this.explicitReduceMotion = reduceMotion;
     this.rope = scene.add.graphics().setDepth(24);
+    this.scene.events?.once?.(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown);
+  }
+
+  private isReducedMotion(): boolean {
+    return prefersReducedMotion(this.explicitReduceMotion);
+  }
+
+  private stopTweenList(list: Phaser.Tweens.Tween[]): void {
+    for (const tween of list) {
+      tween?.stop?.();
+    }
+    list.length = 0;
+  }
+
+  private cancelOwnedActivity(): void {
+    this.recoilGeneration++;
+    this.lashTimer?.remove?.(false);
+    this.lashTimer = null;
+    this.stopTweenList(this.bobTweens);
+    this.stopTweenList(this.moveTweens);
+    this.stopTweenList(this.recoilTweens);
+    if (this.buoyL) this.scene.tweens?.killTweensOf?.(this.buoyL);
+    if (this.buoyR) this.scene.tweens?.killTweensOf?.(this.buoyR);
+    this.busy = false;
   }
 
   get isBusy(): boolean {
@@ -105,6 +138,9 @@ export class PostLine {
 
   /** (Re)build the line; buoys ride out to the ends. Debris persists. */
   setRound(values: ReadonlyArray<number>, target: number): void {
+    if (this.destroyed) return;
+    this.roundGeneration++;
+    this.cancelOwnedActivity();
     this.pilings.forEach((piling) => piling.destroy());
     this.pilings = [];
     this.values = [...values];
@@ -114,9 +150,10 @@ export class PostLine {
     values.forEach((value, i) => this.pilings.push(this.buildPiling(value, i)));
     this.buoyL?.destroy();
     this.buoyR?.destroy();
-    this.buoyL = this.buildBuoy(this.pilingX(this.left));
-    this.buoyR = this.buildBuoy(this.pilingX(this.right));
+    this.buoyL = this.buildBuoy(this.pilingX(this.left), this.roundGeneration);
+    this.buoyR = this.buildBuoy(this.pilingX(this.right), this.roundGeneration);
     this.paintRope();
+    this.maybePlayLevelHum();
   }
 
   private buildPiling(value: number, index: number): Phaser.GameObjects.Container {
@@ -148,7 +185,7 @@ export class PostLine {
     return container;
   }
 
-  private buildBuoy(x: number): Phaser.GameObjects.Container {
+  private buildBuoy(x: number, opGen: number): Phaser.GameObjects.Container {
     const container = this.scene.add.container(x, this.lineY - 30).setDepth(26);
     if (this.scene.textures.exists(VISUAL_REVAMP_KEYS.PROP_WATER_BUOY)) {
       container.add(
@@ -163,29 +200,37 @@ export class PostLine {
           .setStrokeStyle(2, 0x8a3a1a, 1),
       );
     }
-    if (!this.reduceMotion) {
-      this.scene.tweens.add({
+    if (!this.isReducedMotion()) {
+      const bob = this.scene.tweens.add({
         targets: container,
         y: this.lineY - 34,
         duration: Phaser.Math.Between(1100, 1600),
         yoyo: true,
         repeat: -1,
         ease: "Sine.easeInOut",
+        onUpdate: () => {
+          if (!this.destroyed && opGen === this.roundGeneration) {
+            this.paintRope();
+          }
+        },
       });
+      if (bob) this.bobTweens.push(bob);
     }
     return container;
   }
 
-  /** The rope IS the readout: sag and tint from sum vs target. */
+  /** The rope IS the readout: sag and tint from sum vs target, anchored to live buoys. */
   private paintRope(): void {
     const g = this.rope;
+    if (this.destroyed || !g || g.active === false) return;
     g.clear();
     if (!this.buoyL || !this.buoyR) return;
     const sum = this.currentSum();
     const diff = sum - this.target;
-    const x1 = this.leftX();
-    const x2 = this.rightX();
-    const yTop = this.lineY - 34;
+    const x1 = this.buoyL.x;
+    const y1 = this.buoyL.y - 4;
+    const x2 = this.buoyR.x;
+    const y2 = this.buoyR.y - 4;
     // Heavy → deep warm sag; light → taut pale; level → bright cyan.
     const sag =
       diff === 0 ? 6 : diff > 0 ? Math.min(44, 14 + diff * 2) : 2;
@@ -193,42 +238,60 @@ export class PostLine {
     const alpha = diff === 0 ? 1 : 0.8;
     g.lineStyle(3, color, alpha);
     const midX = (x1 + x2) / 2;
+    const midY = (y1 + y2) / 2 + sag;
     g.beginPath();
-    g.moveTo(x1, yTop);
+    g.moveTo(x1, y1);
     // Quadratic-ish sag via two segments through the midpoint.
-    g.lineTo(midX, yTop + sag);
-    g.lineTo(x2, yTop);
+    g.lineTo(midX, midY);
+    g.lineTo(x2, y2);
     g.strokePath();
-    if (diff === 0) {
-      const now = this.scene.time.now;
-      if (now - this.levelHumAt > 1200) {
-        this.levelHumAt = now;
-        audioManager.playTone(660, 180, "sine");
-      }
+  }
+
+  /** Separate from paintRope so onUpdate frame redraws never emit hum tones. */
+  private maybePlayLevelHum(): void {
+    if (this.destroyed || !this.buoyL || !this.buoyR) return;
+    if (this.currentSum() !== this.target) return;
+    const now = this.scene.time.now;
+    if (now - this.levelHumAt > 1200) {
+      this.levelHumAt = now;
+      audioManager.playTone(660, 180, "sine");
     }
   }
 
   /** Step a buoy one piling inward. Resolves when it lands. */
   step(side: "left" | "right"): Promise<void> {
-    if (this.busy || this.left >= this.right) return Promise.resolve();
+    if (this.destroyed || this.busy || this.left >= this.right) {
+      return Promise.resolve();
+    }
     this.busy = true;
+    const opGen = this.roundGeneration;
     if (side === "left") this.left++;
     else this.right--;
     const buoy = side === "left" ? this.buoyL : this.buoyR;
     const targetX = side === "left" ? this.leftX() : this.rightX();
+    const reduced = this.isReducedMotion();
     audioManager.playTone(side === "left" ? 360 : 300, 60, "triangle");
     return new Promise((resolve) => {
-      this.scene.tweens.add({
+      const tween = this.scene.tweens.add({
         targets: buoy,
         x: targetX,
-        duration: this.reduceMotion ? 50 : 240,
+        duration: reduced ? 50 : 240,
         ease: "Sine.easeInOut",
+        onUpdate: () => {
+          if (!this.destroyed && opGen === this.roundGeneration) {
+            this.paintRope();
+          }
+        },
         onComplete: () => {
+          if (this.destroyed || opGen !== this.roundGeneration) return;
+          this.moveTweens.length = 0;
           this.paintRope();
+          this.maybePlayLevelHum();
           this.busy = false;
           resolve();
         },
       });
+      if (tween) this.moveTweens.push(tween);
     });
   }
 
@@ -238,7 +301,7 @@ export class PostLine {
    * exactly why it reads as violation. Clamped at the bank; the rope re-sags.
    */
   pushOutward(side: "left" | "right"): Promise<void> {
-    if (this.busy) return Promise.resolve();
+    if (this.destroyed || this.busy) return Promise.resolve();
     if (side === "left") {
       if (this.left <= 0) return Promise.resolve();
       this.left--;
@@ -247,27 +310,41 @@ export class PostLine {
       this.right++;
     }
     this.busy = true;
+    const opGen = this.roundGeneration;
     const buoy = side === "left" ? this.buoyL : this.buoyR;
     const targetX = side === "left" ? this.leftX() : this.rightX();
+    const reduced = this.isReducedMotion();
     audioManager.playTone(side === "left" ? 200 : 180, 110, "sawtooth");
     return new Promise((resolve) => {
-      this.scene.tweens.add({
+      const tween = this.scene.tweens.add({
         targets: buoy,
         x: targetX,
-        duration: this.reduceMotion ? 50 : 300,
+        duration: reduced ? 50 : 300,
         ease: "Sine.easeInOut",
+        onUpdate: () => {
+          if (!this.destroyed && opGen === this.roundGeneration) {
+            this.paintRope();
+          }
+        },
         onComplete: () => {
+          if (this.destroyed || opGen !== this.roundGeneration) return;
+          this.moveTweens.length = 0;
           this.paintRope();
+          this.maybePlayLevelHum();
           this.busy = false;
           resolve();
         },
       });
+      if (tween) this.moveTweens.push(tween);
     });
   }
 
   /** The buoys met without the target: the rope snaps back to the ends. */
   snapBack(): Promise<void> {
+    if (this.destroyed) return Promise.resolve();
     this.busy = true;
+    const opGen = this.roundGeneration;
+    const reduced = this.isReducedMotion();
     audioManager.playTone(110, 260, "sawtooth");
     this.splashAt(this.midX());
     this.left = 0;
@@ -279,48 +356,104 @@ export class PostLine {
     return Promise.all(
       moves.map(
         ({ buoy, x }) =>
-          new Promise<void>((resolve) =>
-            this.scene.tweens.add({
+          new Promise<void>((resolve) => {
+            const tween = this.scene.tweens.add({
               targets: buoy,
               x,
-              duration: this.reduceMotion ? 60 : 420,
-              ease: "Back.easeOut",
-              onComplete: () => resolve(),
-            }),
-          ),
+              duration: reduced ? 60 : 420,
+              ease: reduced ? "Sine.easeOut" : "Back.easeOut",
+              onUpdate: () => {
+                if (!this.destroyed && opGen === this.roundGeneration) {
+                  this.paintRope();
+                }
+              },
+              onComplete: () => {
+                if (this.destroyed || opGen !== this.roundGeneration) return;
+                resolve();
+              },
+            });
+            if (tween) this.moveTweens.push(tween);
+          }),
       ),
     ).then(() => {
+      if (this.destroyed || opGen !== this.roundGeneration) return;
+      this.moveTweens.length = 0;
       this.paintRope();
+      this.maybePlayLevelHum();
       this.busy = false;
     });
   }
 
   /** A failed lock: the rope recoils and the splash debris stays. */
   failLock(): void {
+    if (this.destroyed) return;
     audioManager.playTone(140, 160, "square");
     this.splashAt(this.midX());
-    if (this.reduceMotion || !this.buoyL || !this.buoyR) return;
-    for (const buoy of [this.buoyL, this.buoyR]) {
-      this.scene.tweens.add({
+    if (this.isReducedMotion() || !this.buoyL || !this.buoyR) return;
+
+    const opGen = this.roundGeneration;
+    const recoilGen = ++this.recoilGeneration;
+    this.stopTweenList(this.recoilTweens);
+    for (const bob of this.bobTweens) {
+      bob?.pause?.();
+    }
+
+    const buoys = [this.buoyL, this.buoyR];
+    let pending = buoys.length;
+    for (const buoy of buoys) {
+      buoy.y = this.lineY - 30;
+      const recoil = this.scene.tweens.add({
         targets: buoy,
         y: this.lineY - 24,
         duration: 90,
         yoyo: true,
         ease: "Quad.easeOut",
+        onUpdate: () => {
+          if (!this.destroyed && opGen === this.roundGeneration) {
+            this.paintRope();
+          }
+        },
+        onComplete: () => {
+          if (
+            this.destroyed ||
+            opGen !== this.roundGeneration ||
+            recoilGen !== this.recoilGeneration
+          ) {
+            return;
+          }
+          buoy.y = this.lineY - 30;
+          this.paintRope();
+          pending--;
+          if (pending === 0) {
+            this.recoilTweens.length = 0;
+            for (const bob of this.bobTweens) {
+              bob?.resume?.();
+            }
+          }
+        },
       });
+      if (recoil) this.recoilTweens.push(recoil);
     }
   }
 
   /** The lock: the pair lashes down level and bright. */
   lashDown(): Promise<void> {
+    if (this.destroyed) return Promise.resolve();
     this.busy = true;
+    const opGen = this.roundGeneration;
     audioManager.playTone(620, 220, "triangle");
     this.paintRope();
+    this.maybePlayLevelHum();
     return new Promise((resolve) => {
-      this.scene.time.delayedCall(this.reduceMotion ? 80 : 600, () => {
-        this.busy = false;
-        resolve();
-      });
+      this.lashTimer = this.scene.time.delayedCall(
+        this.isReducedMotion() ? 80 : 600,
+        () => {
+          this.lashTimer = null;
+          if (this.destroyed || opGen !== this.roundGeneration) return;
+          this.busy = false;
+          resolve();
+        },
+      );
     });
   }
 
@@ -353,6 +486,11 @@ export class PostLine {
 
   /** Remove every object this line made — used when a phase board retires. */
   teardown(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.roundGeneration++;
+    this.scene.events?.off?.(Phaser.Scenes.Events.SHUTDOWN, this.handleShutdown);
+    this.cancelOwnedActivity();
     this.pilings.forEach((piling) => piling.destroy());
     this.pilings = [];
     this.buoyL?.destroy();

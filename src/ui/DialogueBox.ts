@@ -33,13 +33,18 @@ const SPEAKER_PORTRAITS: Record<string, string> = {
   'Tile Worker':      VISUAL_REVAMP_KEYS.PORTRAIT_TILE_WORKER,
   'Village Elder':    VISUAL_REVAMP_KEYS.PORTRAIT_VILLAGE_ELDER,
   // Twin Rivers keepers
+  'River Guide':      VISUAL_REVAMP_KEYS.PORTRAIT_VILLAGE_ELDER,
   'Mirror Walker':    VISUAL_REVAMP_KEYS.PORTRAIT_MIRROR_WALKER,
   'Bridge Keeper':    VISUAL_REVAMP_KEYS.PORTRAIT_BRIDGE_KEEPER,
   'Window Fisher':    VISUAL_REVAMP_KEYS.PORTRAIT_WINDOW_FISHER,
   'Current Rider':    VISUAL_REVAMP_KEYS.PORTRAIT_CURRENT_RIDER,
 };
 
-const lookupPortrait = (speaker: string): string | null => SPEAKER_PORTRAITS[speaker] ?? null;
+/** Resolve a speaker name (as written in dialogue/NameIt beats) to a portrait asset key. */
+export const getPortraitKeyForSpeaker = (speaker: string): string | null =>
+  SPEAKER_PORTRAITS[speaker.trim()] ?? null;
+
+const lookupPortrait = (speaker: string): string | null => getPortraitKeyForSpeaker(speaker);
 
 export class DialogueBox {
   private scene: Phaser.Scene;
@@ -161,8 +166,9 @@ export class DialogueBox {
     // texture-exists guard prevents a noisy 404 if a portrait isn't loaded
     // yet (e.g. during test boot when only a subset of assets are present).
     const portraitKey = lookupPortrait(speaker);
-    if (portraitKey && this.scene.textures.exists(portraitKey)) {
+    if (portraitKey && this.scene.textures?.exists?.(portraitKey)) {
       this.portraitFrame.setTexture(portraitKey);
+      this.portraitFrame.setDisplaySize(96, 96);
       this.portraitFrame.setVisible(true);
     } else {
       // Unknown speaker — hide the portrait slot rather than show a wrong

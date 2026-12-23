@@ -1,0 +1,11 @@
+{
+  "phase": "AGY_FAILED",
+  "model": "gemini-4-hydrogen-xhigh",
+  "effort": "xhigh",
+  "pid": 1388,
+  "not_before_utc": "2026-11-16T21:15:00.0000000+00:00",
+  "scope": "14 prepared replacements only; remaining raster candidates remain pending",
+  "attempt": 1,
+  "updated_at_utc": "2026-11-16T21:15:06.7940917+00:00",
+  "agy_exit_code": 2
+}

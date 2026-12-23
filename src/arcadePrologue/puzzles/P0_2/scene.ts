@@ -30,7 +30,11 @@ import {
   resolveReturnScene,
 } from "../../game/algorithmiaIntegration";
 import { SCENE_KEYS } from "../../../config/constants";
-import { VISUAL_REVAMP_KEYS, getImageAssetPath } from "../../../config/assets";
+import {
+  VISUAL_REVAMP_KEYS,
+  getImageAssetPath,
+  getSpriteAssetEntry,
+} from "../../../config/assets";
 import { a11yManager } from "../../../core/A11yManager";
 import { audioManager } from "../../../core/AudioManager";
 import { mountTransientLegend } from "../../../ui/transientLegend";
@@ -125,14 +129,27 @@ export class FlowConsolesScene extends Phaser.Scene {
 
   preload(): void {
     // Direct scene jumps never ran PrologueScene — load the arena floor,
-    // the keeper, and Glitch guarded so the chamber is fully inhabited.
+    // the keeper, Glitch, and their portraits guarded so the chamber and NameItBeat are complete.
     for (const key of [
       VISUAL_REVAMP_KEYS.PUZZLE_PROLOGUE_ACTION_ARENA_BG,
       VISUAL_REVAMP_KEYS.CONSOLE_KEEPER,
-      VISUAL_REVAMP_KEYS.GLITCH,
+      VISUAL_REVAMP_KEYS.PORTRAIT_CONSOLE_KEEPER,
+      VISUAL_REVAMP_KEYS.PORTRAIT_GLITCH,
     ]) {
       const path = getImageAssetPath(key);
       if (path && !this.textures.exists(key)) this.load.image(key, path);
+    }
+    const glitchEntry = getSpriteAssetEntry(VISUAL_REVAMP_KEYS.GLITCH);
+    if (
+      glitchEntry &&
+      glitchEntry.frameWidth &&
+      glitchEntry.frameHeight &&
+      !this.textures.exists(glitchEntry.key)
+    ) {
+      this.load.spritesheet(glitchEntry.key, glitchEntry.path, {
+        frameWidth: glitchEntry.frameWidth,
+        frameHeight: glitchEntry.frameHeight,
+      });
     }
     loadPrologueChamberAssets(this);
   }

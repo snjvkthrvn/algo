@@ -1,0 +1,117 @@
+[
+  {
+    "scene": "PrologueScene",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/PrologueScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P0_1_FollowThePath",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/P0_1_FollowThePath.png",
+    "errors": []
+  },
+  {
+    "scene": "P0_2_FlowConsoles",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/P0_2_FlowConsoles.png",
+    "errors": []
+  },
+  {
+    "scene": "Boss_Sentinel",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/Boss_Sentinel.png",
+    "errors": []
+  },
+  {
+    "scene": "ArrayPlainsScene",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/ArrayPlainsScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P1_3_HashHopper",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/P1_3_HashHopper.png",
+    "errors": []
+  },
+  {
+    "scene": "P1_4_TwoSum",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/P1_4_TwoSum.png",
+    "errors": []
+  },
+  {
+    "scene": "TwinRiversScene",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/TwinRiversScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P2_2_PointerBridge",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/P2_2_PointerBridge.png",
+    "errors": []
+  },
+  {
+    "scene": "HashHighlandsScene",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/HashHighlandsScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P3_1_NameplateGates",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/P3_1_NameplateGates.png",
+    "errors": []
+  },
+  {
+    "scene": "P3_2_FrequencyForge",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/P3_2_FrequencyForge.png",
+    "errors": []
+  },
+  {
+    "scene": "StackSpiresScene",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/StackSpiresScene.png",
+    "errors": []
+  },
+  {
+    "scene": "QueueCanalsScene",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/QueueCanalsScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P5_3_PriorityHarbor",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/P5_3_PriorityHarbor.png",
+    "errors": []
+  },
+  {
+    "scene": "TreeCanopyScene",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/TreeCanopyScene.png",
+    "errors": []
+  },
+  {
+    "scene": "GraphNexusScene",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/GraphNexusScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P7_1_NodeLinks",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/P7_1_NodeLinks.png",
+    "errors": []
+  },
+  {
+    "scene": "CoreScene",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/CoreScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P8_1_EchoChamber",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/P8_1_EchoChamber.png",
+    "errors": []
+  },
+  {
+    "scene": "P8_2_WeightedStaircase",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/P8_2_WeightedStaircase.png",
+    "errors": []
+  },
+  {
+    "scene": "P8_4_HallOfPatterns",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/P8_4_HallOfPatterns.png",
+    "errors": []
+  },
+  {
+    "scene": "Boss_ProtocolOmega",
+    "screenshot": "tests/fullgame-art-audit/after-wired-47/Boss_ProtocolOmega.png",
+    "errors": []
+  }
+]

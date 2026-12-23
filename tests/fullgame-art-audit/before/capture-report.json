@@ -1,0 +1,137 @@
+[
+  {
+    "scene": "PrologueScene",
+    "screenshot": "tests/fullgame-art-audit/before/PrologueScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P0_1_FollowThePath",
+    "screenshot": "tests/fullgame-art-audit/before/P0_1_FollowThePath.png",
+    "errors": []
+  },
+  {
+    "scene": "Boss_Sentinel",
+    "screenshot": "tests/fullgame-art-audit/before/Boss_Sentinel.png",
+    "errors": []
+  },
+  {
+    "scene": "ArrayPlainsScene",
+    "screenshot": "tests/fullgame-art-audit/before/ArrayPlainsScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P1_4_TwoSum",
+    "screenshot": "tests/fullgame-art-audit/before/P1_4_TwoSum.png",
+    "errors": []
+  },
+  {
+    "scene": "Boss_Shuffler",
+    "screenshot": "tests/fullgame-art-audit/before/Boss_Shuffler.png",
+    "errors": []
+  },
+  {
+    "scene": "TwinRiversScene",
+    "screenshot": "tests/fullgame-art-audit/before/TwinRiversScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P2_3_FixedWindowDock",
+    "screenshot": "tests/fullgame-art-audit/before/P2_3_FixedWindowDock.png",
+    "errors": []
+  },
+  {
+    "scene": "Boss_MirrorSerpent",
+    "screenshot": "tests/fullgame-art-audit/before/Boss_MirrorSerpent.png",
+    "errors": []
+  },
+  {
+    "scene": "HashHighlandsScene",
+    "screenshot": "tests/fullgame-art-audit/before/HashHighlandsScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P3_1_NameplateGates",
+    "screenshot": "tests/fullgame-art-audit/before/P3_1_NameplateGates.png",
+    "errors": []
+  },
+  {
+    "scene": "Boss_Archivist",
+    "screenshot": "tests/fullgame-art-audit/before/Boss_Archivist.png",
+    "errors": []
+  },
+  {
+    "scene": "StackSpiresScene",
+    "screenshot": "tests/fullgame-art-audit/before/StackSpiresScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P4_1_ScrollStack",
+    "screenshot": "tests/fullgame-art-audit/before/P4_1_ScrollStack.png",
+    "errors": []
+  },
+  {
+    "scene": "Boss_Recursion",
+    "screenshot": "tests/fullgame-art-audit/before/Boss_Recursion.png",
+    "errors": []
+  },
+  {
+    "scene": "QueueCanalsScene",
+    "screenshot": "tests/fullgame-art-audit/before/QueueCanalsScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P5_4_SchedulerOffice",
+    "screenshot": "tests/fullgame-art-audit/before/P5_4_SchedulerOffice.png",
+    "errors": []
+  },
+  {
+    "scene": "Boss_Reconciler",
+    "screenshot": "tests/fullgame-art-audit/before/Boss_Reconciler.png",
+    "errors": []
+  },
+  {
+    "scene": "TreeCanopyScene",
+    "screenshot": "tests/fullgame-art-audit/before/TreeCanopyScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P6_2_BstGrove",
+    "screenshot": "tests/fullgame-art-audit/before/P6_2_BstGrove.png",
+    "errors": []
+  },
+  {
+    "scene": "Boss_Pattern",
+    "screenshot": "tests/fullgame-art-audit/before/Boss_Pattern.png",
+    "errors": []
+  },
+  {
+    "scene": "GraphNexusScene",
+    "screenshot": "tests/fullgame-art-audit/before/GraphNexusScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P7_1_NodeLinks",
+    "screenshot": "tests/fullgame-art-audit/before/P7_1_NodeLinks.png",
+    "errors": []
+  },
+  {
+    "scene": "Boss_Echo",
+    "screenshot": "tests/fullgame-art-audit/before/Boss_Echo.png",
+    "errors": []
+  },
+  {
+    "scene": "CoreScene",
+    "screenshot": "tests/fullgame-art-audit/before/CoreScene.png",
+    "errors": []
+  },
+  {
+    "scene": "P8_4_HallOfPatterns",
+    "screenshot": "tests/fullgame-art-audit/before/P8_4_HallOfPatterns.png",
+    "errors": []
+  },
+  {
+    "scene": "Boss_ProtocolOmega",
+    "screenshot": "tests/fullgame-art-audit/before/Boss_ProtocolOmega.png",
+    "errors": []
+  }
+]

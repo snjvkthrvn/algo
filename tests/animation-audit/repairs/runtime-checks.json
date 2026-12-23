@@ -1,0 +1,23 @@
+[
+  {
+    "mode": "normal",
+    "netMid": 179.373,
+    "ropeRedraws": 557,
+    "tilt": -12.408163265306143,
+    "activeBobs": 2
+  },
+  {
+    "mode": "game",
+    "netMid": 202,
+    "ropeRedraws": 33,
+    "tilt": -3.3223140495867938,
+    "activeBobs": 0
+  },
+  {
+    "mode": "os",
+    "netMid": 202,
+    "ropeRedraws": 33,
+    "tilt": -3.3223140495867938,
+    "activeBobs": 0
+  }
+]
